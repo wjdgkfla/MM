@@ -302,14 +302,24 @@ function buildListingsQuery(db: ReturnType<typeof getSupabaseAdmin>, query: List
   return q
 }
 
+// ponytail: ids go into the query string; join on users if suspensions ever reach the hundreds.
+async function suspendedSellerFilter(): Promise<string | null> {
+  const { data, error } = await getSupabaseAdmin().from('users').select('id').eq('account_state', 'suspended')
+  if (error) throw new Error(error.message)
+  const ids = ((data || []) as { id: string }[]).map((r) => r.id)
+  return ids.length ? `(${ids.join(',')})` : null
+}
+
 export async function listingsFindMany(
   query?: ListingQuery
 ): Promise<{ listings: Listing[]; nextCursor: { value: string | number; id: string } | null }> {
   const db = getSupabaseAdmin()
   const pageSize = query?.pageSize ?? DEFAULT_PAGE_SIZE
 
-  const q = buildListingsQuery(db, query).limit(pageSize)
-  const { data, error } = await q
+  const suspended = query?.showHidden ? null : await suspendedSellerFilter()
+  let q = buildListingsQuery(db, query)
+  if (suspended) q = q.not('seller_id', 'in', suspended)
+  const { data, error } = await q.limit(pageSize)
   if (error) {
     console.error('listingsFindMany error:', error)
     return { listings: [], nextCursor: null }
@@ -343,11 +353,14 @@ export async function listingsFindById(id: string): Promise<Listing | undefined>
 
 export async function listingsFindByIds(ids: string[]): Promise<Listing[]> {
   if (ids.length === 0) return []
-  const { data, error } = await getSupabaseAdmin()
+  const suspended = await suspendedSellerFilter()
+  let q = getSupabaseAdmin()
     .from('listings')
     .select('*')
     .in('id', ids)
     .is('deleted_at', null)
+  if (suspended) q = q.not('seller_id', 'in', suspended)
+  const { data, error } = await q
   if (error) throw new Error(error.message)
   if (!data) return []
   const byId = new Map(
@@ -366,12 +379,15 @@ export async function listingsCountByCategory(): Promise<Record<string, number>>
   // instance ("Use of aggregate functions is not allowed") — count in JS
   // instead. Fine at this scale: this is a small campus marketplace, not a
   // dataset that needs a server-side GROUP BY.
-  const { data, error } = await getSupabaseAdmin()
+  const suspended = await suspendedSellerFilter()
+  let q = getSupabaseAdmin()
     .from('listings')
     .select('category')
     .is('deleted_at', null)
     .in('moderation_state', ['visible', 'flagged'])
     .neq('status', 'sold')
+  if (suspended) q = q.not('seller_id', 'in', suspended)
+  const { data, error } = await q
   if (error) throw new Error(error.message)
   const counts: Record<string, number> = {}
   for (const row of (data || []) as Record<string, unknown>[]) {
@@ -1578,6 +1594,7 @@ function rowToTransaction(row: Record<string, unknown>): Transaction {
     status: (row.status as Transaction['status']) || 'initiated',
     meetupZone: row.meetup_zone ? (row.meetup_zone as Transaction['meetupZone']) : undefined,
     meetupTime: row.meetup_time ? new Date(String(row.meetup_time)).toISOString() : undefined,
+    meetupProposedBy: row.meetup_proposed_by ? String(row.meetup_proposed_by) : undefined,
     sellerConfirmedAt: row.seller_confirmed_at ? new Date(String(row.seller_confirmed_at)).toISOString() : undefined,
     buyerConfirmedAt: row.buyer_confirmed_at ? new Date(String(row.buyer_confirmed_at)).toISOString() : undefined,
     completedAt: row.completed_at ? new Date(String(row.completed_at)).toISOString() : undefined,
@@ -1650,11 +1667,13 @@ export async function transactionsFindActiveForListingAndUsers(
 export async function transactionsProposeMeetup(
   transactionId: string,
   zone: PickupZone,
-  time: string
+  time: string,
+  proposedBy: string
 ): Promise<Transaction | null> {
   const { data, error } = await getSupabaseAdmin()
     .from('transactions')
-    .update({ meetup_zone: zone, meetup_time: time, updated_at: new Date().toISOString() })
+    // A new proposal needs a new confirmation, even if the previous time was already agreed.
+    .update({ meetup_zone: zone, meetup_time: time, meetup_proposed_by: proposedBy, status: 'reserved', updated_at: new Date().toISOString() })
     .eq('id', transactionId)
     .select()
     .single()
@@ -1708,4 +1727,53 @@ export async function transactionsConfirmCompletion(
   const transaction = await transactionsFindById(transactionId)
   if (!transaction) throw new Error('Transaction not found after confirmation')
   return transaction
+}
+
+// ─── Account deletion ──────────────────────────────────────────────────────
+
+// Anonymizes rather than deletes the users row: the other person in a chat or trade
+// keeps their history. Every step is safe to run again if an earlier attempt failed.
+export async function usersDeleteAccount(userId: string): Promise<void> {
+  const db = getSupabaseAdmin()
+  const now = new Date().toISOString()
+  const check = ({ error }: { error: { message: string } | null }) => {
+    if (error) throw new Error(error.message)
+  }
+
+  const { data: open, error: openError } = await db
+    .from('transactions')
+    .select('id, listing_id, buyer_id')
+    .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
+    .not('status', 'in', '(completed,cancelled)')
+  check({ error: openError })
+  for (const txn of (open || []) as { id: string; listing_id: string; buyer_id: string }[]) {
+    check(await db.from('transactions').update({ status: 'cancelled', cancelled_at: now, cancellation_reason: 'Account deleted', updated_at: now }).eq('id', txn.id))
+    // Put the item back on sale when it was the buyer who left.
+    if (txn.buyer_id === userId) {
+      check(await db.from('listings').update({ status: 'available', updated_at: now }).eq('id', txn.listing_id).eq('status', 'reserved'))
+    }
+  }
+
+  check(await db.from('listings').update({ deleted_at: now, deleted_by: userId }).eq('seller_id', userId).is('deleted_at', null))
+  for (const table of ['favorites', 'saved_searches', 'price_watches', 'notifications', 'push_subscriptions']) {
+    check(await db.from(table).delete().eq('user_id', userId))
+  }
+  check(await db.from('blocks').delete().eq('blocker_id', userId))
+
+  // ponytail: one page of 1000 files per user; loop if anyone ever uploads more.
+  const bucket = db.storage.from('listings')
+  const folder = `listings/${userId}`
+  const { data: files, error: listError } = await bucket.list(folder, { limit: 1000 })
+  check({ error: listError })
+  if (files?.length) check(await bucket.remove(files.map((file) => `${folder}/${file.name}`)))
+
+  // 'suspended' signs the account out everywhere and hides it from other people.
+  check(await db.from('users').update({
+    display_name: 'Deleted user',
+    gmu_email: `deleted-${userId}@deleted.invalid`,
+    bio: '',
+    profile_image_url: null,
+    marketing_email_opt_in: false,
+    account_state: 'suspended',
+  }).eq('id', userId))
 }

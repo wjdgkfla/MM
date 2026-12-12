@@ -359,6 +359,7 @@ export interface Transaction {
   status: TransactionStatus
   meetupZone?: PickupZone
   meetupTime?: string
+  meetupProposedBy?: string
   sellerConfirmedAt?: string
   buyerConfirmedAt?: string
   completedAt?: string

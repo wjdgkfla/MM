@@ -6,8 +6,10 @@ import { AuthRequiredCard } from '@/components/AuthRequiredCard'
 import { useAuthSession } from '@/lib/auth/useAuthSession'
 import { Notification } from '@/lib/types'
 import { formatRecency } from '@/lib/time'
+import { useLocale } from '@/lib/i18n/LocaleProvider'
 
 export default function NotificationsPage() {
+  const { t } = useLocale()
   const { session, loading } = useAuthSession()
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [loadingList, setLoadingList] = useState(true)
@@ -60,11 +62,11 @@ export default function NotificationsPage() {
     }
   }
 
-  if (loading) return <div className="mx-auto max-w-narrow px-6 py-10 text-sm text-[var(--m-muted)]">Loading...</div>
+  if (loading) return <div className="mx-auto max-w-narrow px-6 py-10 text-sm text-[var(--m-muted)]">{t('common.loading')}</div>
   if (!session) {
     return (
       <div className="mx-auto max-w-narrow px-6 py-8">
-        <AuthRequiredCard title="Sign in to view notifications" description="Notifications are available for signed-in GMU users." redirectTo="/notifications" />
+        <AuthRequiredCard title={t('notifications.signInTitle')} description={t('notifications.signInBody')} redirectTo="/notifications" />
       </div>
     )
   }
@@ -73,10 +75,10 @@ export default function NotificationsPage() {
     <div className="mx-auto max-w-content px-6 py-8">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-display-lg font-black text-[var(--m-ink)]">Notifications</h1>
-          <p className="mt-1 text-sm text-[var(--m-muted)]">Messages, offers, saved searches, price drops, and listing reminders.</p>
+          <h1 className="font-display text-display-lg font-black text-[var(--m-ink)]">{t('notifications.title')}</h1>
+          <p className="mt-1 text-sm text-[var(--m-muted)]">{t('notifications.subtitle')}</p>
         </div>
-        <button type="button" onClick={markAllRead} className="ui-btn-secondary">Mark all read</button>
+        <button type="button" onClick={markAllRead} className="ui-btn-secondary">{t('notifications.markAll')}</button>
       </div>
 
       <div className="mt-6 space-y-2">
@@ -84,14 +86,14 @@ export default function NotificationsPage() {
           <div className="h-28 rounded-xl bg-[var(--m-soft)] animate-pulse" />
         ) : loadError ? (
           <div className="rounded-xl border border-dashed p-8 text-center text-sm" style={{ borderColor: 'var(--m-line)' }}>
-            <p style={{ color: 'var(--m-ink)' }}>Couldn&apos;t load notifications.</p>
+            <p style={{ color: 'var(--m-ink)' }}>{t('notifications.loadError')}</p>
             <button type="button" onClick={load} className="mt-3 text-sm font-medium" style={{ color: 'var(--m-green)' }}>
-              Retry
+              {t('common.retry')}
             </button>
           </div>
         ) : notifications.length === 0 ? (
           <div className="rounded-xl border border-dashed p-8 text-center text-sm text-[var(--m-muted)]" style={{ borderColor: 'var(--m-line)' }}>
-            No notifications yet.
+            {t('notifications.empty')}
           </div>
         ) : notifications.map((notification) => (
           <div key={notification.id} className="rounded-xl border bg-white p-4" style={{ borderColor: notification.isRead ? 'var(--m-line)' : 'var(--m-green)' }}>
@@ -105,10 +107,10 @@ export default function NotificationsPage() {
             </div>
             <div className="mt-3 flex gap-3">
               {notification.link ? (
-                <Link href={notification.link} onClick={() => markRead(notification.id)} className="text-sm font-medium text-[var(--m-green)]">Open</Link>
+                <Link href={notification.link} onClick={() => markRead(notification.id)} className="text-sm font-medium text-[var(--m-green)]">{t('notifications.open')}</Link>
               ) : null}
               {!notification.isRead ? (
-                <button type="button" onClick={() => markRead(notification.id)} className="text-sm font-medium text-[var(--m-muted)]">Mark read</button>
+                <button type="button" onClick={() => markRead(notification.id)} className="text-sm font-medium text-[var(--m-muted)]">{t('notifications.markRead')}</button>
               ) : null}
             </div>
           </div>

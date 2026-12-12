@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { checkRateLimit, isMessageRoute, rateLimitKey, RATE_LIMITS } from '@/lib/rateLimit'
+import { checkRateLimit, checkSharedRateLimit, isMessageRoute, rateLimitKey, RATE_LIMITS } from '@/lib/rateLimit'
 
 function getIp(request: NextRequest): string {
   return (
@@ -32,7 +32,7 @@ function getRateLimitConfig(pathname: string, method: string) {
   return RATE_LIMITS.read
 }
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   if (!pathname.startsWith('/api/')) return NextResponse.next()
@@ -46,7 +46,11 @@ export function proxy(request: NextRequest) {
   if (config === null) return NextResponse.next()
 
   const key = rateLimitKey(ip, pathname)
-  const { allowed, remaining, resetAt } = checkRateLimit(key, config)
+  const isRead = config === RATE_LIMITS.read || config === RATE_LIMITS.messageRead
+  const { allowed, remaining, resetAt } = isRead
+    ? checkRateLimit(key, config)
+    // Its own key, so a resource's reads and writes don't count against each other.
+    : await checkSharedRateLimit(`${key}:${messageMethod}`, config)
 
   if (!allowed) {
     return NextResponse.json(

@@ -351,7 +351,7 @@ export default function SellPage() {
                   style={{ color: 'var(--m-muted)' }}
                 />
                 <p className="mt-1 text-xs" style={{ color: 'var(--m-muted)' }}>
-                  {form.listingKind === 'sell' ? 'At least 1 photo required.' : 'Optional for Wanted posts.'} Up to 4 images (5MB each).
+                  {form.listingKind === 'sell' ? 'At least 1 photo required.' : 'Optional for Wanted posts.'} Up to 4 images.
                 </p>
                 {imagePreviews.length > 0 ? (
                   <div className="mt-3 grid grid-cols-4 gap-2">

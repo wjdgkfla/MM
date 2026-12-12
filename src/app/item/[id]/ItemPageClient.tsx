@@ -320,8 +320,28 @@ export default function ItemPageClient() {
     }
   }
 
+  const primaryCta = isSoldListing && !isOwnListing ? (
+                  <button type="button" disabled className="w-full h-12 rounded-2xl text-white font-bold text-[14px] flex items-center justify-center gap-2 cursor-not-allowed opacity-60" style={{ background: 'var(--m-ink)' }}>
+                    Listing sold
+                  </button>
+                ) : session ? (
+                  isOwnListing ? (
+                    <Link href="/messages" className="w-full h-12 rounded-2xl text-white font-bold text-[14px] flex items-center justify-center gap-2 transition-opacity hover:opacity-90" style={{ background: 'var(--m-ink)' }}>
+                      View buyer messages
+                    </Link>
+                  ) : (
+                    <Link href={`/messages?listingId=${listing.id}&quick=available`} className="w-full h-12 rounded-2xl text-white font-bold text-[14px] flex items-center justify-center gap-2 transition-opacity hover:opacity-90" style={{ background: 'var(--m-ink)' }}>
+                      {t('item.stillAvailable')}
+                    </Link>
+                  )
+                ) : (
+                  <Link href={signInRedirect} className="w-full h-12 rounded-2xl text-white font-bold text-[14px] flex items-center justify-center gap-2 transition-opacity hover:opacity-90" style={{ background: 'var(--m-ink)' }}>
+                    Sign in to message
+                  </Link>
+                )
+
   return (
-    <div className="max-w-content mx-auto px-4 py-8">
+    <div className="max-w-content mx-auto px-4 py-8 pb-28 lg:pb-8">
       <Link href="/" className="mb-6 inline-flex items-center gap-1 text-sm text-[var(--m-muted)] hover:text-[var(--m-green)]">
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
         Back to Mason Market
@@ -594,25 +614,7 @@ export default function ItemPageClient() {
                 >
                   Share
                 </button>
-                {isSoldListing && !isOwnListing ? (
-                  <button type="button" disabled className="w-full h-12 rounded-2xl text-white font-bold text-[14px] flex items-center justify-center gap-2 cursor-not-allowed opacity-60" style={{ background: 'var(--m-ink)' }}>
-                    Listing sold
-                  </button>
-                ) : session ? (
-                  isOwnListing ? (
-                    <Link href="/messages" className="w-full h-12 rounded-2xl text-white font-bold text-[14px] flex items-center justify-center gap-2 transition-opacity hover:opacity-90" style={{ background: 'var(--m-ink)' }}>
-                      View buyer messages
-                    </Link>
-                  ) : (
-                    <Link href={`/messages?listingId=${listing.id}&quick=available`} className="w-full h-12 rounded-2xl text-white font-bold text-[14px] flex items-center justify-center gap-2 transition-opacity hover:opacity-90" style={{ background: 'var(--m-ink)' }}>
-                      {t('item.stillAvailable')}
-                    </Link>
-                  )
-                ) : (
-                  <Link href={signInRedirect} className="w-full h-12 rounded-2xl text-white font-bold text-[14px] flex items-center justify-center gap-2 transition-opacity hover:opacity-90" style={{ background: 'var(--m-ink)' }}>
-                    Sign in to message
-                  </Link>
-                )}
+                {primaryCta}
               </div>
               {!isSoldListing && !isOwnListing && session ? (
                 <div className="mt-2 flex gap-2">
@@ -676,6 +678,15 @@ export default function ItemPageClient() {
             ) : null}
           </div>
         </section>
+      </div>
+
+      {/* Below lg the price card sits under the whole description, so keep price and action in reach. */}
+      <div
+        className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-40 flex items-center gap-4 border-t bg-white px-4 py-3 sm:bottom-0 lg:hidden"
+        style={{ borderColor: 'var(--m-line)' }}
+      >
+        <p className="font-display text-2xl font-black tabular-nums" style={{ color: 'var(--m-ink)' }}>{priceLabel}</p>
+        <div className="flex-1">{primaryCta}</div>
       </div>
 
       {showOfferModal ? (

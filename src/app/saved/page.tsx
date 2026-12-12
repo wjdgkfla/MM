@@ -8,6 +8,7 @@ import { Listing, SavedSearch } from '@/lib/types'
 import { useAuthSession } from '@/lib/auth/useAuthSession'
 import { AuthRequiredCard } from '@/components/AuthRequiredCard'
 import { useRouter } from 'next/navigation'
+import { useLocale } from '@/lib/i18n/LocaleProvider'
 
 function savedSearchUrl(search: SavedSearch): string {
   const params = new URLSearchParams()
@@ -21,6 +22,7 @@ function savedSearchUrl(search: SavedSearch): string {
 
 export default function SavedPage() {
   const router = useRouter()
+  const { t } = useLocale()
   const [savedListings, setSavedListings] = useState<Listing[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
@@ -75,15 +77,15 @@ export default function SavedPage() {
   }, [session, savedIds])
 
   if (authLoading) {
-    return <div className="max-w-wide mx-auto px-6 py-10 text-sm" style={{ color: 'var(--m-muted)' }}>Loading…</div>
+    return <div className="max-w-wide mx-auto px-6 py-10 text-sm" style={{ color: 'var(--m-muted)' }}>{t('common.loading')}</div>
   }
 
   if (!session) {
     return (
       <div className="max-w-narrow mx-auto px-6 py-8">
         <AuthRequiredCard
-          title="Sign in to view saved items"
-          description="Saved listings are tied to your GMU account session."
+          title={t('saved.signInTitle')}
+          description={t('saved.signInBody')}
           redirectTo="/saved"
         />
       </div>
@@ -100,15 +102,15 @@ export default function SavedPage() {
 
   return (
     <div className="max-w-wide mx-auto px-6 py-6 sm:py-8">
-      <h1 className="font-display text-display-lg font-black" style={{ color: 'var(--m-ink)' }}>Saved finds</h1>
+      <h1 className="font-display text-display-lg font-black" style={{ color: 'var(--m-ink)' }}>{t('saved.title')}</h1>
       <p className="mt-1 text-[13px]" style={{ color: 'var(--m-muted)' }}>
-        {savedListings.length} {savedListings.length === 1 ? 'item' : 'items'}
+        {savedListings.length} {savedListings.length === 1 ? t('saved.item') : t('saved.items')}
       </p>
 
       {savedSearches.length > 0 ? (
         <div className="mt-6">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--m-muted)' }}>
-            Saved searches
+            {t('saved.searches')}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {savedSearches.map((search) => (
@@ -123,7 +125,7 @@ export default function SavedPage() {
                 <button
                   type="button"
                   onClick={() => removeSavedSearch(search.id)}
-                  aria-label={`Remove saved search "${search.label}"`}
+                  aria-label={t('saved.removeSearch', { label: search.label })}
                   className="flex h-6 w-6 items-center justify-center rounded-full transition-colors hover:bg-[var(--m-soft)]"
                   style={{ color: 'var(--m-muted)' }}
                 >
@@ -143,15 +145,15 @@ export default function SavedPage() {
         </div>
       ) : loadError ? (
         <div className="mt-12 rounded-[var(--r-lg)] border p-16 text-center max-w-[480px] mx-auto" style={{ borderColor: 'var(--m-line)' }}>
-          <p className="font-display text-display-xs font-black" style={{ color: 'var(--m-ink)' }}>Couldn&apos;t load saved items</p>
-          <p className="mt-1 text-[13px]" style={{ color: 'var(--m-muted)' }}>Something went wrong loading your saved listings.</p>
+          <p className="font-display text-display-xs font-black" style={{ color: 'var(--m-ink)' }}>{t('saved.loadErrorTitle')}</p>
+          <p className="mt-1 text-[13px]" style={{ color: 'var(--m-muted)' }}>{t('saved.loadErrorBody')}</p>
           <button
             type="button"
             onClick={() => window.location.reload()}
             className="mt-5 inline-flex h-11 items-center rounded-full px-6 text-[13px] font-bold text-white"
             style={{ background: 'var(--m-pop)' }}
           >
-            Retry
+            {t('common.retry')}
           </button>
         </div>
       ) : savedListings.length === 0 ? (
@@ -159,17 +161,17 @@ export default function SavedPage() {
           <svg viewBox="0 0 24 24" className="mx-auto h-9 w-9 mb-3" fill="none" stroke="currentColor" strokeWidth="1.6" style={{ color: 'var(--m-pop)' }}>
             <path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1l8.8 8.9 8.8-8.9a5 5 0 0 0 0-7.1Z" />
           </svg>
-          <p className="font-display text-display-xs font-black" style={{ color: 'var(--m-ink)' }}>Nothing saved yet</p>
-          <p className="mt-1 text-[13px]" style={{ color: 'var(--m-muted)' }}>Tap the heart on a listing to save it here.</p>
+          <p className="font-display text-display-xs font-black" style={{ color: 'var(--m-ink)' }}>{t('saved.emptyTitle')}</p>
+          <p className="mt-1 text-[13px]" style={{ color: 'var(--m-muted)' }}>{t('saved.emptyBody')}</p>
           <Link href="/" className="mt-5 inline-flex h-11 items-center rounded-full px-6 text-[13px] font-bold text-white" style={{ background: 'var(--m-pop)' }}>
-            Browse feed
+            {t('saved.browse')}
           </Link>
         </div>
       ) : (
         <>
         {savedIds.length > savedListings.length ? (
           <p className="mt-4 text-xs" style={{ color: 'var(--m-muted)' }}>
-            {savedIds.length - savedListings.length} saved item{savedIds.length - savedListings.length > 1 ? 's are' : ' is'} no longer available and {savedIds.length - savedListings.length > 1 ? 'have' : 'has'} been removed from view.
+            {t('saved.unavailable', { count: savedIds.length - savedListings.length })}
           </p>
         ) : null}
         <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">

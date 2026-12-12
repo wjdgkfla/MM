@@ -104,7 +104,8 @@ export async function getSessionFromRequest(request: NextRequest): Promise<AuthS
   if (!session) return null
 
   const user = await usersFindById(session.userId)
-  if (!user || user.sessionVersion !== session.sessionVersion) return null
+  // Suspended accounts count as signed out, so no route has to remember to check.
+  if (!user || user.accountState === 'suspended' || user.sessionVersion !== session.sessionVersion) return null
 
   // The cookie's role is a snapshot from sign-in; the DB row is the truth, so a
   // demoted admin loses access (and a promoted one gains it) without re-signing in.

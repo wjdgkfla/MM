@@ -69,3 +69,26 @@ describe('PATCH /api/transactions/[id] meetup actions on finished transactions',
     expect(mockConfirmMeetup).not.toHaveBeenCalled()
   })
 })
+
+describe('PATCH /api/transactions/[id] meetup confirmation', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockSession.mockResolvedValue({ userId: 'buyer' } as never)
+    mockConfirmMeetup.mockResolvedValue(transaction('meetup_scheduled')!)
+  })
+
+  const proposedBy = (userId: string) =>
+    mockFind.mockResolvedValue({ ...transaction('reserved')!, meetupProposedBy: userId })
+
+  test('the person who proposed the time cannot confirm it', async () => {
+    proposedBy('buyer')
+    expect((await patch('confirm-meetup')).status).toBe(409)
+    expect(mockConfirmMeetup).not.toHaveBeenCalled()
+  })
+
+  test('the other person can', async () => {
+    proposedBy('seller')
+    expect((await patch('confirm-meetup')).status).toBe(200)
+  })
+})
+

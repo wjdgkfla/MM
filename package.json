@@ -16,7 +16,7 @@
     "@types/web-push": "^3.6.4",
     "geist": "^1.7.2",
     "motion": "^12.42.2",
-    "next": "16.2.6",
+    "next": "16.5.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "web-push": "^3.6.7"
@@ -29,7 +29,7 @@
     "@types/react-dom": "^18.2.0",
     "autoprefixer": "^10.4.0",
     "eslint": "9.39.4",
-    "eslint-config-next": "16.2.6",
+    "eslint-config-next": "16.5.1",
     "jest": "^30.4.2",
     "jest-environment-node": "^30.4.1",
     "postcss": "8.5.14",

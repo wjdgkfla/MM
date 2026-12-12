@@ -1013,11 +1013,7 @@ export default function MessagesPage() {
                 </div>
 
                 {/* Meetup scheduling + completion confirmation only apply once an
-                    offer has been accepted and a transaction exists.
-                    ponytail: transactions don't track who proposed the current
-                    meetup time, so Confirm/Suggest-another/Cancel show to both
-                    participants rather than just "the other party" — add a
-                    proposed_by column if that distinction matters later. */}
+                    offer has been accepted and a transaction exists.*/}
                 {transaction ? (
                   <div className="mt-3 space-y-2 rounded-xl border p-3" style={{ borderColor: 'var(--m-line)' }}>
                     {transaction.status === 'completed' ? (
@@ -1033,7 +1029,10 @@ export default function MessagesPage() {
                             </p>
                             <p className="text-xs" style={{ color: 'var(--m-muted)' }}>{new Date(transaction.meetupTime).toLocaleString()}</p>
                             <div className="mt-2 flex flex-wrap gap-2">
-                              {transaction.status !== 'meetup_scheduled' && (
+                              {transaction.status !== 'meetup_scheduled' && transaction.meetupProposedBy === session.userId && (
+                                <span className="self-center text-xs" style={{ color: 'var(--m-muted)' }}>Waiting for them to confirm</span>
+                              )}
+                              {transaction.status !== 'meetup_scheduled' && transaction.meetupProposedBy !== session.userId && (
                                 <button type="button" onClick={handleConfirmMeetup} className="rounded-full px-3 py-1 text-xs font-semibold text-white" style={{ background: 'var(--m-green)' }}>
                                   Confirm
                                 </button>

@@ -52,6 +52,8 @@ export function wilsonScore(positive: number, total: number): number {
   return Math.round(lowerBound * 1000) / 10
 }
 
+type Translate = (key: 'reputation.new' | 'reputation.noReviews' | 'reputation.summary', vars?: Record<string, number>) => string
+
 export interface ReputationStats {
   completedTransactionCount: number
   reviewCount: number
@@ -61,8 +63,13 @@ export interface ReputationStats {
 // Plain-language reputation summary — P0-5 replaces the single opaque
 // "manner temperature" number with transparent components (completed
 // transactions + review positivity) for user-facing display.
-export function reputationLabel(stats: ReputationStats): string {
+export function reputationLabel(stats: ReputationStats, t?: Translate): string {
   const { completedTransactionCount, reviewCount, positiveReviewPercentage } = stats
+  if (t) {
+    const vars = { count: completedTransactionCount, percent: positiveReviewPercentage }
+    if (completedTransactionCount === 0) return t('reputation.new')
+    return t(reviewCount === 0 ? 'reputation.noReviews' : 'reputation.summary', vars)
+  }
   if (completedTransactionCount === 0) {
     return 'New trader — no completed transactions yet'
   }

@@ -61,10 +61,47 @@ export function filesToDataUrls(files: File[]): Promise<string[]> {
   )
 }
 
+const MAX_EDGE_PX = 1600
+
+export function fitWithin(width: number, height: number, max: number) {
+  const scale = Math.min(1, max / Math.max(width, height))
+  return { width: Math.round(width * scale), height: Math.round(height * scale) }
+}
+
+/**
+ * Re-encodes a photo through a canvas. Two reasons: the host rejects request
+ * bodies over ~4.5MB, and re-encoding drops EXIF metadata (including GPS
+ * location) before the photo is stored in a public bucket. Never falls back to
+ * the original file, which would leak that metadata.
+ */
+export async function shrinkImage(file: File): Promise<File> {
+  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => {
+    throw new Error(`Could not read "${file.name}". Please use a JPG, PNG, or WebP photo.`)
+  })
+  const { width, height } = fitWithin(bitmap.width, bitmap.height, MAX_EDGE_PX)
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('Your browser could not process this photo.')
+  // JPEG has no transparency; without a fill, transparent PNG areas turn black.
+  context.fillStyle = '#fff'
+  context.fillRect(0, 0, width, height)
+  context.drawImage(bitmap, 0, 0, width, height)
+  bitmap.close()
+  const encode = (quality: number) => new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality))
+  let blob = await encode(0.82)
+  // Four photos share one request, so keep each under 1MB even for very detailed shots.
+  if (blob && blob.size > 1_000_000) blob = await encode(0.6)
+  if (!blob) throw new Error('Your browser could not process this photo.')
+  return new File([blob], `${file.name.replace(/\.[^.]*$/, '')}.jpg`, { type: 'image/jpeg' })
+}
+
 export async function uploadImages(files: File[]): Promise<string[]> {
   const formData = new FormData()
+  // One at a time: decoding several full-size photos at once can crash a phone tab.
   for (const file of files) {
-    formData.append('files', file)
+    formData.append('files', await shrinkImage(file))
   }
   const res = await fetch('/api/upload', { method: 'POST', body: formData })
   if (!res.ok) {

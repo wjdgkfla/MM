@@ -1,7 +1,10 @@
+'use client'
+
 import { PublicSeller } from '@/lib/types'
+import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { formatPostedDate, formatRecency } from '@/lib/time'
 import { LOCATION_LABELS } from '@/lib/types'
-import { badgeToneByTrust, trustBadgeLabel, reputationLabel, ReputationStats } from '@/lib/trust'
+import { badgeToneByTrust, reputationLabel, ReputationStats } from '@/lib/trust'
 
 interface SellerTrustCardProps {
   seller: PublicSeller | null
@@ -16,10 +19,11 @@ const EMPTY_REPUTATION: ReputationStats = {
 }
 
 export function SellerTrustCard({ seller, sellerListingCount = 0, reputation = EMPTY_REPUTATION }: SellerTrustCardProps) {
+  const { t } = useLocale()
   if (!seller) {
     return (
       <section className="rounded-[var(--r-lg)] border border-[var(--m-line)] bg-white p-5 sm:p-6">
-        <p className="text-sm text-[var(--m-muted)]">Seller profile is unavailable.</p>
+        <p className="text-sm text-[var(--m-muted)]">{t('seller.unavailable')}</p>
       </section>
     )
   }
@@ -30,36 +34,36 @@ export function SellerTrustCard({ seller, sellerListingCount = 0, reputation = E
         <div>
           <p className="font-semibold text-[var(--m-ink)]">{seller.displayName}</p>
           <p className="text-sm text-[var(--m-muted)]">
-            {seller.gmuEmailVerified ? 'GMU email verified' : 'GMU email pending'} • {LOCATION_LABELS[seller.homeCampus]}
+            {seller.gmuEmailVerified ? t('seller.verified') : t('seller.pending')} • {LOCATION_LABELS[seller.homeCampus]}
           </p>
-          <p className="mt-1 text-xs text-[var(--m-muted)]">Joined {formatPostedDate(seller.joinedAt)}</p>
-          <p className="mt-1 text-xs text-[var(--m-muted)]">Recently active {formatRecency(seller.lastActiveAt)}</p>
+          <p className="mt-1 text-xs text-[var(--m-muted)]">{t('seller.joined')} {formatPostedDate(seller.joinedAt)}</p>
+          <p className="mt-1 text-xs text-[var(--m-muted)]">{t('seller.active')} {formatRecency(seller.lastActiveAt)}</p>
         </div>
         <span className={`rounded-full px-3 py-1 text-xs font-semibold ${badgeToneByTrust[seller.trustBadge]}`}>
-          {trustBadgeLabel(seller.trustBadge)}
+          {t(`trust.${seller.trustBadge}`)}
         </span>
       </div>
 
       {reputation.reviewCount > 0 && reputation.positiveReviewPercentage < 50 && (
         <p className="mb-3 rounded-lg px-3 py-2 text-xs font-medium" style={{ background: 'var(--m-gold-soft)', color: 'var(--m-gold-text)' }}>
-          ⚠ This seller&apos;s previous trades received below-average ratings.
+          {t('seller.lowRating')}
         </p>
       )}
 
-      <p className="mt-3 text-sm font-medium text-[var(--m-ink)]">{reputationLabel(reputation)}</p>
+      <p className="mt-3 text-sm font-medium text-[var(--m-ink)]">{reputationLabel(reputation, t)}</p>
 
       <div className="mt-4 grid grid-cols-3 gap-3 text-sm">
         <div className="rounded-xl bg-[var(--m-soft)] p-3 text-center">
-          <p className="font-semibold text-[var(--m-ink)]">{seller.gmuEmailVerified ? 'Yes' : 'No'}</p>
-          <p className="text-xs text-[var(--m-muted)]">Campus Verified</p>
+          <p className="font-semibold text-[var(--m-ink)]">{seller.gmuEmailVerified ? t('seller.yes') : t('seller.no')}</p>
+          <p className="text-xs text-[var(--m-muted)]">{t('seller.campusVerified')}</p>
         </div>
         <div className="rounded-xl bg-[var(--m-soft)] p-3 text-center">
           <p className="font-semibold text-[var(--m-ink)]">{sellerListingCount}</p>
-          <p className="text-xs text-[var(--m-muted)]">Active Listings</p>
+          <p className="text-xs text-[var(--m-muted)]">{t('seller.listings')}</p>
         </div>
         <div className="rounded-xl bg-[var(--m-soft)] p-3 text-center">
-          <p className="font-semibold text-[var(--m-ink)]">{seller.isStudentSeller ? 'Student' : 'Community'}</p>
-          <p className="text-xs text-[var(--m-muted)]">Seller Type</p>
+          <p className="font-semibold text-[var(--m-ink)]">{seller.isStudentSeller ? t('seller.student') : t('seller.community')}</p>
+          <p className="text-xs text-[var(--m-muted)]">{t('seller.type')}</p>
         </div>
       </div>
     </section>

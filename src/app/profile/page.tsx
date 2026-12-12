@@ -4,21 +4,17 @@ import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import { AuthRequiredCard } from '@/components/AuthRequiredCard'
 import { useAuthSession } from '@/lib/auth/useAuthSession'
+import { uploadImages } from '@/lib/photoCollection'
+import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { CAMPUS_LOCATIONS, LOCATION_LABELS, User } from '@/lib/types'
 
 async function uploadProfileImage(file: File): Promise<string> {
-  const form = new FormData()
-  form.append('files', file)
-  const res = await fetch('/api/upload', { method: 'POST', body: form })
-  if (!res.ok) {
-    const payload = await res.json().catch(() => null)
-    throw new Error(payload?.error || 'Image upload failed')
-  }
-  const data = await res.json()
-  return data.urls?.[0] || ''
+  const [url] = await uploadImages([file])
+  return url || ''
 }
 
 export default function ProfilePage() {
+  const { t } = useLocale()
   const { session, loading } = useAuthSession()
   const [user, setUser] = useState<User | null>(null)
   const [displayName, setDisplayName] = useState('')
@@ -41,9 +37,9 @@ export default function ProfilePage() {
         setHomeCampus(nextUser.homeCampus)
         setProfileImageUrl(nextUser.profileImageUrl || '')
       })
-      .catch(() => setMessage('Could not load profile.'))
+      .catch(() => setMessage(t('profile.loadError')))
       .finally(() => setDataLoading(false))
-  }, [session])
+  }, [session, t])
 
   const saveProfile = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -56,11 +52,11 @@ export default function ProfilePage() {
         body: JSON.stringify({ displayName, bio, homeCampus, profileImageUrl }),
       })
       const payload = await res.json().catch(() => null)
-      if (!res.ok) throw new Error(payload?.error || 'Could not save profile')
+      if (!res.ok) throw new Error(payload?.error || t('profile.saveError'))
       setUser(payload.user)
-      setMessage('Profile updated.')
+      setMessage(t('profile.updated'))
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Could not save profile.')
+      setMessage(error instanceof Error ? error.message : t('profile.saveError'))
     } finally {
       setSaving(false)
     }
@@ -69,12 +65,12 @@ export default function ProfilePage() {
   const onImageChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) return
-    setMessage('Uploading profile photo...')
+    setMessage(t('profile.uploading'))
     try {
       setProfileImageUrl(await uploadProfileImage(file))
-      setMessage('Profile photo ready. Save your profile to keep it.')
+      setMessage(t('profile.photoReady'))
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Could not upload profile photo.')
+      setMessage(error instanceof Error ? error.message : t('profile.uploadError'))
     }
   }
 
@@ -99,7 +95,7 @@ export default function ProfilePage() {
   if (!session) {
     return (
       <div className="mx-auto max-w-narrow px-6 py-8">
-        <AuthRequiredCard title="Sign in to edit your profile" description="Profiles are available for signed-in GMU users." redirectTo="/profile" />
+        <AuthRequiredCard title={t('profile.signInTitle')} description={t('profile.signInBody')} redirectTo="/profile" />
       </div>
     )
   }
@@ -107,14 +103,14 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-content px-6 py-8">
-      <h1 className="font-display text-display-lg font-black text-[var(--m-ink)]">Profile</h1>
-      <p className="mt-1 text-sm text-[var(--m-muted)]">Manage the public info other Mason Market users see.</p>
+      <h1 className="font-display text-display-lg font-black text-[var(--m-ink)]">{t('profile.title')}</h1>
+      <p className="mt-1 text-sm text-[var(--m-muted)]">{t('profile.subtitle')}</p>
 
       <form onSubmit={saveProfile} className="mt-6 grid gap-6 lg:grid-cols-[240px_1fr]">
         <section className="ui-surface p-5 text-center">
           <div className="relative mx-auto h-28 w-28 overflow-hidden rounded-full bg-[var(--m-soft)]">
             {profileImageUrl ? (
-              <Image src={profileImageUrl} alt={displayName || 'Profile photo'} fill className="object-cover" unoptimized />
+              <Image src={profileImageUrl} alt={displayName || t('profile.photoAlt')} fill className="object-cover" unoptimized />
             ) : (
               <div className="grid h-full place-items-center text-3xl font-black text-[var(--m-muted)]">
                 {(displayName || session.displayName || '?').slice(0, 1).toUpperCase()}
@@ -127,23 +123,23 @@ export default function ProfilePage() {
 
         <section className="ui-surface space-y-4 p-5">
           <div>
-            <label className="mb-2 block text-sm font-medium text-[var(--m-ink)]">Display name</label>
+            <label className="mb-2 block text-sm font-medium text-[var(--m-ink)]">{t('profile.name')}</label>
             <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} className="ui-input" maxLength={100} required />
             <p className="mt-1 text-right text-xs" style={{ color: 'var(--m-muted)' }}>{displayName.length}/100</p>
           </div>
           <div>
-            <label className="mb-2 block text-sm font-medium text-[var(--m-ink)]">Bio</label>
-            <textarea value={bio} onChange={(e) => setBio(e.target.value)} className="ui-input resize-none" rows={4} maxLength={300} placeholder="Textbooks, dorm gear, electronics, or what you usually sell." />
+            <label className="mb-2 block text-sm font-medium text-[var(--m-ink)]">{t('profile.bio')}</label>
+            <textarea value={bio} onChange={(e) => setBio(e.target.value)} className="ui-input resize-none" rows={4} maxLength={300} placeholder={t('profile.bioHint')} />
             <p className="mt-1 text-right text-xs" style={{ color: 'var(--m-muted)' }}>{bio.length}/300</p>
           </div>
           <div>
-            <label className="mb-2 block text-sm font-medium text-[var(--m-ink)]">Home campus</label>
+            <label className="mb-2 block text-sm font-medium text-[var(--m-ink)]">{t('profile.campus')}</label>
             <select value={homeCampus} onChange={(e) => setHomeCampus(e.target.value as User['homeCampus'])} className="ui-input">
               {CAMPUS_LOCATIONS.map((campus) => <option key={campus} value={campus}>{LOCATION_LABELS[campus]}</option>)}
             </select>
           </div>
           {message ? <p className="rounded-lg bg-[var(--m-soft)] px-3 py-2 text-sm text-[var(--m-ink)]">{message}</p> : null}
-          <button type="submit" disabled={saving} className="ui-btn-primary">{saving ? 'Saving...' : 'Save profile'}</button>
+          <button type="submit" disabled={saving} className="ui-btn-primary">{saving ? t('common.saving') : t('profile.save')}</button>
         </section>
       </form>
     </div>

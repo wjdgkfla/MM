@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Rating, RATING_TAG_LABELS, RatingTag } from '@/lib/types'
+import { Rating, RatingTag } from '@/lib/types'
+import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { reputationLabel } from '@/lib/trust'
 
 interface SellerRatingProps {
@@ -18,6 +19,7 @@ function getPercentColor(percentage: number): string {
 }
 
 export function SellerRating({ sellerId, compact = false, completedTransactionCount = 0 }: SellerRatingProps) {
+  const { t } = useLocale()
   const [ratings, setRatings] = useState<Pick<Rating, 'score' | 'tags'>[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -37,7 +39,7 @@ export function SellerRating({ sellerId, compact = false, completedTransactionCo
     completedTransactionCount,
     reviewCount: ratings.length,
     positiveReviewPercentage,
-  })
+  }, t)
   const tagCounts: Partial<Record<RatingTag, number>> = {}
   for (const rating of ratings) {
     for (const tag of rating.tags) {
@@ -64,10 +66,10 @@ export function SellerRating({ sellerId, compact = false, completedTransactionCo
           {ratings.length > 0 ? (
             <p>
               {positiveCount} 👍 · {ratings.length - positiveCount} 👎
-              <span className="ml-1 text-[var(--m-muted)]">({ratings.length} {ratings.length === 1 ? 'review' : 'reviews'})</span>
+              <span className="ml-1 text-[var(--m-muted)]">{t('reviews.count', { count: ratings.length })}</span>
             </p>
           ) : (
-            <p className="text-[var(--m-muted)]">No ratings yet</p>
+            <p className="text-[var(--m-muted)]">{t('reviews.none')}</p>
           )}
         </div>
       </div>
@@ -78,7 +80,7 @@ export function SellerRating({ sellerId, compact = false, completedTransactionCo
               key={tag}
               className="rounded-full bg-[var(--m-green-soft)] px-2.5 py-1 text-xs text-[var(--m-green)]"
             >
-              {RATING_TAG_LABELS[tag]} ×{count}
+              {t(`tag.${tag}`)} ×{count}
             </span>
           ))}
         </div>

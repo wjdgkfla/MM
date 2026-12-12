@@ -4,9 +4,12 @@ import { useEffect, useState } from 'react'
 import { AuthRequiredCard } from '@/components/AuthRequiredCard'
 import { useAuthSession } from '@/lib/auth/useAuthSession'
 import { User } from '@/lib/types'
+import { getSupabaseClient } from '@/lib/supabase/client'
+import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { getPushSubscription, isPushSupported, subscribeToPush, unsubscribeFromPush } from '@/lib/pushSubscription'
 
 export default function SettingsPage() {
+  const { t } = useLocale()
   const { session, loading } = useAuthSession()
   const [user, setUser] = useState<User | null>(null)
   const [marketingEmailOptIn, setMarketingEmailOptIn] = useState(false)
@@ -16,6 +19,9 @@ export default function SettingsPage() {
   const [pushSubscribed, setPushSubscribed] = useState(false)
   const [pushBusy, setPushBusy] = useState(false)
   const [dataLoading, setDataLoading] = useState(true)
+  const [password, setPassword] = useState('')
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
 
   useEffect(() => {
     if (!session) return
@@ -25,9 +31,9 @@ export default function SettingsPage() {
         setUser(payload.user)
         setMarketingEmailOptIn(Boolean(payload.user?.marketingEmailOptIn))
       })
-      .catch(() => setMessage('Could not load settings.'))
+      .catch(() => setMessage(t('settings.loadError')))
       .finally(() => setDataLoading(false))
-  }, [session])
+  }, [session, t])
 
   useEffect(() => {
     if (!session || !isPushSupported()) return
@@ -54,12 +60,34 @@ export default function SettingsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ marketingEmailOptIn }),
       })
-      if (!res.ok) throw new Error('Could not save settings')
-      setMessage('Settings saved.')
+      if (!res.ok) throw new Error(t('settings.saveError'))
+      setMessage(t('settings.saved'))
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Could not save settings.')
+      setMessage(error instanceof Error ? error.message : t('settings.saveError'))
     } finally {
       setSaving(false)
+    }
+  }
+
+  const deleteAccount = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!session || !window.confirm(t('settings.deleteConfirm'))) return
+    setDeleting(true)
+    setDeleteError('')
+    try {
+      const { data, error } = await getSupabaseClient().auth.signInWithPassword({ email: session.email, password })
+      if (error || !data.session) return setDeleteError(t('settings.wrongPassword'))
+      const res = await fetch('/api/profile', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accessToken: data.session.access_token }),
+      })
+      if (!res.ok) return setDeleteError(t('settings.deleteError'))
+      window.location.assign('/')
+    } catch {
+      setDeleteError(t('settings.deleteError'))
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -78,7 +106,7 @@ export default function SettingsPage() {
   if (!session) {
     return (
       <div className="mx-auto max-w-narrow px-6 py-8">
-        <AuthRequiredCard title="Sign in to manage settings" description="Settings are available for signed-in GMU users." redirectTo="/settings" />
+        <AuthRequiredCard title={t('settings.signInTitle')} description={t('settings.signInBody')} redirectTo="/settings" />
       </div>
     )
   }
@@ -86,8 +114,8 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-narrow px-6 py-8">
-      <h1 className="font-display text-display-lg font-black text-[var(--m-ink)]">Settings</h1>
-      <p className="mt-1 text-sm text-[var(--m-muted)]">Manage account preferences for {user?.gmuEmail || session.email}.</p>
+      <h1 className="font-display text-display-lg font-black text-[var(--m-ink)]">{t('settings.title')}</h1>
+      <p className="mt-1 text-sm text-[var(--m-muted)]">{t('settings.subtitle', { email: user?.gmuEmail || session.email })}</p>
 
       <section className="ui-surface mt-6 space-y-4 p-5">
         <label className="flex items-start gap-3">
@@ -98,17 +126,17 @@ export default function SettingsPage() {
             className="mt-1 h-4 w-4"
           />
           <span>
-            <span className="block font-semibold text-[var(--m-ink)]">Mason Market update emails</span>
-            <span className="block text-sm text-[var(--m-muted)]">Get occasional updates about features, campus seasons, and saved marketplace activity.</span>
+            <span className="block font-semibold text-[var(--m-ink)]">{t('settings.emails')}</span>
+            <span className="block text-sm text-[var(--m-muted)]">{t('settings.emailsBody')}</span>
           </span>
         </label>
 
         {pushSupported ? (
           <div className="flex items-start justify-between gap-3 border-t pt-4" style={{ borderColor: 'var(--m-line)' }}>
             <span>
-              <span className="block font-semibold text-[var(--m-ink)]">Push notifications</span>
+              <span className="block font-semibold text-[var(--m-ink)]">{t('settings.push')}</span>
               <span className="block text-sm text-[var(--m-muted)]">
-                {pushSubscribed ? 'On — you\'ll get alerts for new messages and offers.' : 'Off — turn on to get alerts for new messages and offers.'}
+                {pushSubscribed ? t('settings.pushOn') : t('settings.pushOff')}
               </span>
             </span>
             <button
@@ -117,17 +145,27 @@ export default function SettingsPage() {
               disabled={pushBusy}
               className="ui-btn-secondary shrink-0"
             >
-              {pushBusy ? '...' : pushSubscribed ? 'Turn off' : 'Turn on'}
+              {pushBusy ? '...' : pushSubscribed ? t('settings.turnOff') : t('settings.turnOn')}
             </button>
           </div>
         ) : null}
 
-        <div className="rounded-xl bg-[var(--m-soft)] p-3 text-sm text-[var(--m-muted)]">
-          Theme settings will live here later. For now, Mason Market stays in the current light design.
-        </div>
         {message ? <p className="text-sm text-[var(--m-ink)]">{message}</p> : null}
-        <button type="button" onClick={save} disabled={saving} className="ui-btn-primary">{saving ? 'Saving...' : 'Save settings'}</button>
+        <button type="button" onClick={save} disabled={saving} className="ui-btn-primary">{saving ? t('common.saving') : t('settings.save')}</button>
       </section>
+
+      <form onSubmit={deleteAccount} className="ui-surface mt-6 space-y-3 p-5">
+        <h2 className="font-semibold text-red-700">{t('settings.deleteTitle')}</h2>
+        <p className="text-sm text-[var(--m-muted)]">{t('settings.deleteBody')}</p>
+        <label className="block text-sm font-medium text-[var(--m-ink)]">
+          {t('settings.deletePassword')}
+          <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="ui-input mt-2" />
+        </label>
+        {deleteError ? <p role="alert" className="text-sm text-red-700">{deleteError}</p> : null}
+        <button type="submit" disabled={deleting} className="rounded-full border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">
+          {deleting ? t('settings.deleting') : t('settings.deleteButton')}
+        </button>
+      </form>
     </div>
   )
 }

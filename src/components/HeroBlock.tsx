@@ -132,7 +132,9 @@ function CampusPill({ value, onChange }: { value: CampusLocation; onChange: (c: 
         <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--m-green)' }} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
           <path d="M12 22s7-7.5 7-13a7 7 0 0 0-14 0c0 5.5 7 13 7 13Z"/><circle cx="12" cy="9" r="2.5"/>
         </svg>
-        {LOCATION_LABELS[value]}
+        {/* Drop the word "Campus" on phones so the search box has room for its placeholder. */}
+        <span className="sm:hidden">{LOCATION_LABELS[value].replace(' Campus', '')}</span>
+        <span className="hidden sm:inline">{LOCATION_LABELS[value]}</span>
         <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" style={{ color: 'var(--m-muted)' }}>
           <path d="m6 9 6 6 6-6"/>
         </svg>

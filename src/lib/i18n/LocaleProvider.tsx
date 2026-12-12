@@ -8,7 +8,7 @@ const STORAGE_KEY = 'mm_locale'
 interface LocaleContextValue {
   locale: Locale
   setLocale: (locale: Locale) => void
-  t: (key: TranslationKey) => string
+  t: (key: TranslationKey, vars?: Record<string, string | number>) => string
 }
 
 const LocaleContext = createContext<LocaleContextValue | null>(null)
@@ -34,8 +34,9 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem(STORAGE_KEY, next)
   }, [])
 
-  const t = useCallback((key: TranslationKey) => {
-    return translations[locale][key] ?? translations.en[key] ?? key
+  const t = useCallback((key: TranslationKey, vars?: Record<string, string | number>) => {
+    const text: string = translations[locale][key] ?? translations.en[key] ?? key
+    return vars ? text.replace(/\{(\w+)\}/g, (match, name) => String(vars[name] ?? match)) : text
   }, [locale])
 
   return (

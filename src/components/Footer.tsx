@@ -1,6 +1,10 @@
+'use client'
+
 import Link from 'next/link'
+import { useLocale } from '@/lib/i18n/LocaleProvider'
 
 export function Footer() {
+  const { t } = useLocale()
   return (
     <footer className="mt-12 border-t border-[var(--m-line)] bg-white py-8">
       <div className="mx-auto w-full max-w-wide px-4">
@@ -20,6 +24,10 @@ export function Footer() {
 
         <p className="mt-6 text-center text-xs text-[var(--m-muted)]">
           © {new Date().getFullYear()} Mason Market · GMU students only · Meet on campus · Check items before payment
+        </p>
+        <p className="mt-2 flex justify-center gap-4 text-xs text-[var(--m-muted)]">
+          <Link href="/privacy" className="hover:text-[var(--m-green)]">{t('footer.privacy')}</Link>
+          <Link href="/terms" className="hover:text-[var(--m-green)]">{t('footer.terms')}</Link>
         </p>
       </div>
     </footer>

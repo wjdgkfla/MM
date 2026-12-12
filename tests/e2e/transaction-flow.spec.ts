@@ -53,7 +53,7 @@ test.describe('buyer/seller transaction flow', () => {
     const page = await context.newPage()
     await page.goto('/')
 
-    await page.getByPlaceholder('What are you looking for?').fill(listingTitle)
+    await page.getByPlaceholder('Search items').fill(listingTitle)
     await page.keyboard.press('Enter')
 
     await expect(page.getByText(listingTitle).first()).toBeVisible()

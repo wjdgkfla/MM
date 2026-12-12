@@ -1,8 +1,8 @@
 /**
- * Simple in-memory rate limiter.
- * For production with multiple instances, replace with Upstash Redis:
- * https://github.com/upstash/ratelimit
+ * Rate limiter. Writes are counted in the database so all server instances share
+ * one total; reads stay in memory to avoid a query on every page load.
  */
+import { getSupabaseAdmin, isSupabaseConfigured } from '@/lib/supabase/server'
 
 interface RateLimitEntry {
   count: number
@@ -55,6 +55,24 @@ export function checkRateLimit(
     remaining: Math.max(0, config.limit - existing.count),
     resetAt: existing.resetAt,
   }
+}
+
+export async function checkSharedRateLimit(key: string, config: RateLimitConfig) {
+  if (isSupabaseConfigured()) {
+    const { data, error } = await getSupabaseAdmin()
+      .rpc('rate_limit_hit', { p_key: key, p_window_secs: config.windowSecs })
+    const row = Array.isArray(data) ? data[0] : null
+    if (!error && row) {
+      return {
+        allowed: row.hits <= config.limit,
+        remaining: Math.max(0, config.limit - row.hits),
+        resetAt: Date.parse(row.reset_at),
+      }
+    }
+    // Database unreachable or migration not applied yet: still limit per instance.
+    console.error('Shared rate limit unavailable:', error?.message)
+  }
+  return checkRateLimit(key, config)
 }
 
 /**

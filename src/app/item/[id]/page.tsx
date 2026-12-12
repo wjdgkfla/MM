@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { listingsFindById } from '@/lib/data/supabaseDataAccess'
+import { listingsFindById, usersFindById } from '@/lib/data/supabaseDataAccess'
 import { LOCATION_LABELS } from '@/lib/types'
 import ItemPageClient from './ItemPageClient'
 
@@ -13,7 +13,9 @@ export async function generateMetadata({
   const { id } = await params
   const listing = await listingsFindById(id)
 
-  if (!listing || listing.moderationState === 'hidden') {
+  const seller = listing ? await usersFindById(listing.sellerId) : undefined
+
+  if (!listing || listing.moderationState === 'hidden' || seller?.accountState === 'suspended') {
     return { title: 'Listing not found | Mason Market' }
   }
 

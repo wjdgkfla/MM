@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { LISTING_STATUSES, ListingStatus, PublicSeller, User } from '@/lib/types'
+import { LISTING_STATUSES, ListingStatus } from '@/lib/types'
+import { toPublicSeller } from '@/lib/publicSeller'
 import { getSessionFromRequest } from '@/lib/auth/session'
 import { normalizeListingInput } from '@/lib/listingValidation'
 import { deleteListingStorageObjects } from '@/lib/uploadValidation'
@@ -17,13 +18,6 @@ import {
   ratingsFindByReviewerAndTransaction,
 } from '@/lib/data/supabaseDataAccess'
 
-// Allowlist: this endpoint is public, so never return the whole user record
-// (email, role, account state). Add a field only if it is safe for anyone to read.
-function toPublicSeller(user: User): PublicSeller {
-  const { displayName, gmuEmailVerified, homeCampus, joinedAt, lastActiveAt, trustBadge, isStudentSeller } = user
-  return { displayName, gmuEmailVerified, homeCampus, joinedAt, lastActiveAt, trustBadge, isStudentSeller }
-}
-
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -37,15 +31,15 @@ export async function GET(
       return NextResponse.json({ error: 'Listing not found' }, { status: 404 })
     }
 
+    const seller = await usersFindById(listing.sellerId)
     const canViewHidden =
-      listing.moderationState !== 'hidden' ||
+      (listing.moderationState !== 'hidden' && seller?.accountState !== 'suspended') ||
       Boolean(session && (session.role === 'admin' || session.userId === listing.sellerId))
 
     if (!canViewHidden) {
       return NextResponse.json({ error: 'Listing not found' }, { status: 404 })
     }
 
-    const seller = await usersFindById(listing.sellerId)
     // users.listing_count is never actually incremented anywhere in the codebase — always 0.
     // Use a single count(*) query instead of fetching every listing by this seller.
     const sellerListingCount = await listingsCountBySellerId(listing.sellerId)

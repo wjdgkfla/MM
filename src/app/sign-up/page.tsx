@@ -263,6 +263,12 @@ export default function SignUpPage() {
           <button type="submit" disabled={submitting} className="ui-btn-primary w-full">
             {submitting ? t('signup.submitting') : t('signup.submit')}
           </button>
+          <p className="text-xs" style={{ color: 'var(--m-muted)' }}>
+            {t('signup.agree')}{' '}
+            <Link href="/terms" className="underline">{t('footer.terms')}</Link>
+            {' · '}
+            <Link href="/privacy" className="underline">{t('footer.privacy')}</Link>
+          </p>
         </form>
         )}
 

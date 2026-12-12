@@ -62,7 +62,7 @@ export async function PATCH(
       if (isFinished) {
         return NextResponse.json({ error: 'This transaction is no longer active' }, { status: 409 })
       }
-      const updated = await transactionsProposeMeetup(id, meetupZone, meetupTime)
+      const updated = await transactionsProposeMeetup(id, meetupZone, meetupTime, session.userId)
       if (!updated) return NextResponse.json({ error: 'Could not propose meetup' }, { status: 500 })
       return NextResponse.json(updated)
     }
@@ -73,6 +73,9 @@ export async function PATCH(
       }
       if (!transaction.meetupZone || !transaction.meetupTime) {
         return NextResponse.json({ error: 'No meetup has been proposed yet' }, { status: 409 })
+      }
+      if (transaction.meetupProposedBy === session.userId) {
+        return NextResponse.json({ error: 'The other person needs to confirm the time you proposed' }, { status: 409 })
       }
       const updated = await transactionsConfirmMeetup(id)
       if (!updated) return NextResponse.json({ error: 'Could not confirm meetup' }, { status: 500 })

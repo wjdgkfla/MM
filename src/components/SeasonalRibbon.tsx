@@ -18,7 +18,7 @@ function getCurrentSeason(): Season | null {
     return { emoji: '📚', label: 'Fall semester', body: 'Textbooks and supplies going fast.', cta: 'Shop textbooks →', href: '/?category=textbooks' }
   if (m === 0 || m === 1)
     return { emoji: '❄️', label: 'Spring listings', body: 'Post your unused items before break.', cta: 'Sell something →', href: '/sell' }
-  return { emoji: '🌱', label: 'New listings daily', body: 'GMU students buying and selling on campus.', cta: 'Browse now →', href: '/' }
+  return null
 }
 
 export function SeasonalRibbon() {
