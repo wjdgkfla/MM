@@ -17,7 +17,7 @@ import {
   Listing,
   REPORT_REASON_LABELS,
   ReportReason,
-  User,
+  PublicSeller,
 } from '@/lib/types'
 import { formatPostedDate, formatRecency } from '@/lib/time'
 import { useFavorites } from '@/lib/useFavorites'
@@ -30,7 +30,7 @@ const FALLBACK_IMAGE = '/listings/no-photo.svg'
 
 type ListingDetailResponse = {
   listing: Listing
-  seller: User | null
+  seller: PublicSeller | null
   sellerListingCount: number
   sellerReputation: ReputationStats
   myReview: { transactionId: string; eligible: boolean } | null
@@ -59,7 +59,7 @@ export default function ItemPageClient() {
   const router = useRouter()
   const params = useParams<{ id: string }>()
   const [listing, setListing] = useState<Listing | null>(null)
-  const [seller, setSeller] = useState<User | null>(null)
+  const [seller, setSeller] = useState<PublicSeller | null>(null)
   const [sellerListingCount, setSellerListingCount] = useState(0)
   const [sellerReputation, setSellerReputation] = useState<ReputationStats>(EMPTY_REPUTATION)
   const [myReview, setMyReview] = useState<ListingDetailResponse['myReview']>(null)

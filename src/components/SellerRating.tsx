@@ -18,7 +18,7 @@ function getPercentColor(percentage: number): string {
 }
 
 export function SellerRating({ sellerId, compact = false, completedTransactionCount = 0 }: SellerRatingProps) {
-  const [ratings, setRatings] = useState<Rating[]>([])
+  const [ratings, setRatings] = useState<Pick<Rating, 'score' | 'tags'>[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {

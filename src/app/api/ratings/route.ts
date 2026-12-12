@@ -19,7 +19,8 @@ export async function GET(request: NextRequest) {
     const sellerId = searchParams.get('sellerId')
     if (!sellerId) return NextResponse.json({ error: 'sellerId required' }, { status: 400 })
     const ratings = await ratingsFindByRevieweeId(sellerId)
-    return NextResponse.json(ratings)
+    // Public endpoint: ids would reveal who bought what from whom, so send only what the UI shows.
+    return NextResponse.json(ratings.map(({ score, tags }) => ({ score, tags })))
   } catch (err) {
     console.error('GET /api/ratings error:', err)
     return NextResponse.json({ error: 'Failed to load ratings' }, { status: 500 })

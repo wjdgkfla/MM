@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { LISTING_STATUSES, ListingStatus } from '@/lib/types'
+import { LISTING_STATUSES, ListingStatus, PublicSeller, User } from '@/lib/types'
 import { getSessionFromRequest } from '@/lib/auth/session'
 import { normalizeListingInput } from '@/lib/listingValidation'
 import { deleteListingStorageObjects } from '@/lib/uploadValidation'
@@ -16,6 +16,13 @@ import {
   transactionsFindByListingId,
   ratingsFindByReviewerAndTransaction,
 } from '@/lib/data/supabaseDataAccess'
+
+// Allowlist: this endpoint is public, so never return the whole user record
+// (email, role, account state). Add a field only if it is safe for anyone to read.
+function toPublicSeller(user: User): PublicSeller {
+  const { displayName, gmuEmailVerified, homeCampus, joinedAt, lastActiveAt, trustBadge, isStudentSeller } = user
+  return { displayName, gmuEmailVerified, homeCampus, joinedAt, lastActiveAt, trustBadge, isStudentSeller }
+}
 
 export async function GET(
   request: NextRequest,
@@ -67,7 +74,7 @@ export async function GET(
       listingsIncrementViewCount(id)
     }
 
-    return NextResponse.json({ listing, seller: seller || null, sellerListingCount, sellerReputation, myReview })
+    return NextResponse.json({ listing, seller: seller ? toPublicSeller(seller) : null, sellerListingCount, sellerReputation, myReview })
   } catch (err) {
     console.error('GET /api/listings/[id] error:', err)
     return NextResponse.json({ error: 'Failed to load listing' }, { status: 500 })

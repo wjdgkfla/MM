@@ -1,10 +1,10 @@
-import { User } from '@/lib/types'
+import { PublicSeller } from '@/lib/types'
 import { formatPostedDate, formatRecency } from '@/lib/time'
 import { LOCATION_LABELS } from '@/lib/types'
 import { badgeToneByTrust, trustBadgeLabel, reputationLabel, ReputationStats } from '@/lib/trust'
 
 interface SellerTrustCardProps {
-  seller: User | null
+  seller: PublicSeller | null
   sellerListingCount?: number
   reputation?: ReputationStats
 }

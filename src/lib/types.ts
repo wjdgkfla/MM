@@ -132,6 +132,12 @@ export interface User {
   sessionVersion: number
 }
 
+/** The only user fields anyone, signed in or not, may see about a seller. */
+export type PublicSeller = Pick<
+  User,
+  'displayName' | 'gmuEmailVerified' | 'homeCampus' | 'joinedAt' | 'lastActiveAt' | 'trustBadge' | 'isStudentSeller'
+>
+
 export type MessageType = 'text' | 'offer' | 'meetup'
 export type OfferStatus = 'pending' | 'accepted' | 'declined' | 'withdrawn' | 'superseded'
 export const MEETUP_STATUSES = ['proposed', 'confirmed', 'rescheduled', 'cancelled', 'completed'] as const
