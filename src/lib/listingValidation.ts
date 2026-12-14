@@ -97,6 +97,9 @@ export function normalizeListingInput(input: Record<string, unknown>): Result {
     return { ok: false, error: 'Price must be between $0 and $50,000' }
   }
   if (!CATEGORIES.includes(category)) return { ok: false, error: 'Invalid category' }
+  if (category === 'sublease' && listingKind === 'sell' && price === 0) {
+    return { ok: false, error: 'Enter the monthly rent' }
+  }
   if (!CONDITIONS.includes(condition)) return { ok: false, error: 'Invalid condition' }
   if (!LISTING_KINDS.includes(listingKind)) return { ok: false, error: 'Invalid listing kind' }
   if (!CAMPUS_LOCATIONS.includes(campusLocation)) return { ok: false, error: 'Invalid campus location' }

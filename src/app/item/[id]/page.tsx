@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { listingsFindById, usersFindById } from '@/lib/data/supabaseDataAccess'
+import { formatPrice } from '@/lib/types'
 import { LOCATION_LABELS } from '@/lib/types'
 import ItemPageClient from './ItemPageClient'
 
@@ -20,7 +21,7 @@ export async function generateMetadata({
   }
 
   const campus = LOCATION_LABELS[listing.campusLocation] ?? 'GMU'
-  const title = `${listing.title} — $${listing.price} | Mason Market`
+  const title = `${listing.title} — ${formatPrice(listing.price, listing.category)} | Mason Market`
   const description = `${campus} · ${listing.condition} condition · Mason Market, the trusted GMU student marketplace.`
   const image = listing.coverImageUrl || listing.imageUrls[0] || FALLBACK_IMAGE
 

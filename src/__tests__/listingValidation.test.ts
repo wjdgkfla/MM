@@ -190,3 +190,13 @@ describe('normalizeListingInput — course code', () => {
     expect(result.value.courseCode).toBeUndefined()
   })
 })
+
+describe('normalizeListingInput — subleases', () => {
+  it('accepts a sublease with monthly rent', () => {
+    expect(normalizeListingInput({ ...VALID_BASE, category: 'sublease', price: 750 }).ok).toBe(true)
+  })
+
+  it('rejects a sublease with no rent', () => {
+    expect(normalizeListingInput({ ...VALID_BASE, category: 'sublease', price: 0 }).ok).toBe(false)
+  })
+})

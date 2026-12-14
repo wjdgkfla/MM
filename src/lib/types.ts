@@ -1,5 +1,6 @@
 export const CATEGORIES = [
   'textbooks',
+  'sublease',
   'electronics',
   'furniture',
   'clothing',
@@ -279,12 +280,19 @@ export interface AdminActivityLog {
 
 export const CATEGORY_LABELS: Record<Category, string> = {
   textbooks: 'Textbooks',
+  sublease: 'Subleases',
   electronics: 'Electronics',
   furniture: 'Furniture',
   clothing: 'Clothing',
   supplies: 'School Supplies',
   free: 'Free Stuff',
   other: 'Other',
+}
+
+/** Sublease prices are monthly rent; everything else is a one-off price. */
+export function formatPrice(price: number | string, category: Category): string {
+  if (Number(price) === 0) return 'Free'
+  return `$${price}${category === 'sublease' ? '/mo' : ''}`
 }
 
 export const CONDITION_LABELS: Record<Condition, string> = {

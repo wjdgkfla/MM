@@ -83,6 +83,8 @@ export const translations = {
     'item.makeOffer': 'Make an offer',
     'item.save': 'Save',
     'item.watchPrice': 'Watch price drop',
+    'sublease.hint': 'Include move-in and move-out dates. Check that your lease allows subleasing. Do not post your unit number.',
+    'sublease.safety': 'Never send a deposit before you have seen the place and the lease, and confirmed the landlord allows subleasing.',
     'item.stillAvailable': 'Still available?',
 
     'footer.privacy': 'Privacy',
@@ -291,6 +293,8 @@ export const translations = {
     'item.makeOffer': '가격 제안하기',
     'item.save': '저장',
     'item.watchPrice': '가격 인하 알림',
+    'sublease.hint': '입주일과 퇴거일을 적어 주세요. 리스 계약이 서블렛을 허용하는지 확인하고, 호수는 올리지 마세요.',
+    'sublease.safety': '집과 계약서를 직접 확인하고 집주인이 서블렛을 허용하는지 확인하기 전에는 보증금을 보내지 마세요.',
     'item.stillAvailable': '아직 판매 중인가요?',
 
     'footer.privacy': '개인정보 처리방침',

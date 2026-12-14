@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Category, Condition, CampusLocation, PickupZone, ListingKind } from '@/lib/types'
+import { Category, Condition, CampusLocation, PickupZone, ListingKind, formatPrice } from '@/lib/types'
 import { CATEGORY_LABELS, CONDITION_LABELS, LOCATION_LABELS, PICKUP_ZONE_LABELS } from '@/lib/types'
 import { useAuthSession } from '@/lib/auth/useAuthSession'
 import { AuthRequiredCard } from '@/components/AuthRequiredCard'
@@ -404,7 +404,7 @@ export default function SellPage() {
                   <p className="text-sm font-medium mb-3" style={{ color: 'var(--m-ink)' }}>Basic details</p>
                   <div className="grid gap-4 sm:grid-cols-3">
                     <div>
-                      <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Price *</label>
+                      <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{form.category === 'sublease' ? 'Monthly rent *' : 'Price *'}</label>
                       <div className="relative">
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--m-muted)]">$</span>
                         <input
@@ -435,7 +435,7 @@ export default function SellPage() {
                       </select>
                     </div>
 
-                    <div>
+                    {form.category === 'sublease' ? null : (<div>
                       <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Condition *</label>
                       <select
                         value={form.condition}
@@ -448,19 +448,20 @@ export default function SellPage() {
                           </option>
                         ))}
                       </select>
-                    </div>
+                    </div>)}
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Description *</label>
+                  {form.category === 'sublease' ? <p className="mb-2 text-sm text-[var(--m-muted)]">{t('sublease.hint')}</p> : null}
                   <textarea
                     required
                     rows={5}
                     maxLength={3000}
                     value={form.description}
                     onChange={(e) => setForm({ ...form, description: e.target.value })}
-                    placeholder="Condition details, what is included, and best pickup time."
+                    placeholder={form.category === 'sublease' ? 'Move-in and move-out dates, utilities, furnished or not, roommates.' : 'Condition details, what is included, and best pickup time.'}
                     className="ui-input resize-none"
                   />
                   <p className="mt-1 text-right text-xs" style={{ color: 'var(--m-muted)' }}>{form.description.length}/3000</p>
@@ -574,7 +575,7 @@ export default function SellPage() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Pickup zone *</label>
+                      <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{form.category === 'sublease' ? 'Location *' : 'Pickup zone *'}</label>
                       <select
                         value={form.pickupZone}
                         onChange={(e) => setForm({ ...form, pickupZone: e.target.value as PickupZone })}
@@ -591,14 +592,14 @@ export default function SellPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Pickup notes *</label>
+                  <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{form.category === 'sublease' ? 'Neighborhood *' : 'Pickup notes *'}</label>
                   <textarea
                     required
                     rows={3}
                     maxLength={300}
                     value={form.pickupNotes}
                     onChange={(e) => setForm({ ...form, pickupNotes: e.target.value })}
-                    placeholder="e.g. Johnson Center lobby near the info desk, weekdays after 2pm"
+                    placeholder={form.category === 'sublease' ? 'Neighborhood or complex, not your unit number' : 'e.g. Johnson Center lobby near the info desk, weekdays after 2pm'}
                     className="ui-input resize-none"
                   />
                   <p className="mt-1 text-right text-xs" style={{ color: 'var(--m-muted)' }}>{form.pickupNotes.length}/300</p>
@@ -661,7 +662,7 @@ export default function SellPage() {
                 ) : null}
               </div>
               <p className="font-display font-black text-[26px] mt-3 tabular-nums" style={{ color: form.price ? 'var(--m-ink)' : 'var(--m-muted)' }}>
-                {form.price ? (form.price === '0' ? 'Free' : `$${form.price}`) : '—'}
+                {form.price ? formatPrice(form.price, form.category) : '—'}
               </p>
               <p className="text-[13px] font-semibold mt-1 line-clamp-2 min-h-[2.4em]" style={{ color: form.title ? 'var(--m-ink)' : 'var(--m-muted)' }}>
                 {form.title || 'Your title shows here'}

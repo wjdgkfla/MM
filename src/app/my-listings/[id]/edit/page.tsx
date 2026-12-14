@@ -16,6 +16,7 @@ import {
   ListingKind,
   PickupZone,
 } from '@/lib/types'
+import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { useAuthSession } from '@/lib/auth/useAuthSession'
 import { AuthRequiredCard } from '@/components/AuthRequiredCard'
 import { adjustIndexForPhotoAction, applyPhotoAction, filesToDataUrls, uploadImages } from '@/lib/photoCollection'
@@ -56,6 +57,7 @@ const EMPTY_FORM: EditFormState = {
 }
 
 export default function EditListingPage() {
+  const { t } = useLocale()
   const params = useParams<{ id: string }>()
   const router = useRouter()
   const { session, loading: authLoading } = useAuthSession()
@@ -359,7 +361,7 @@ export default function EditListingPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">Price *</label>
+            <label className="block text-sm font-medium mb-2">{form.category === 'sublease' ? 'Monthly rent *' : 'Price *'}</label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--m-muted)]">$</span>
               <input
@@ -389,7 +391,7 @@ export default function EditListingPage() {
             </select>
           </div>
 
-          <div>
+          {form.category === 'sublease' ? null : (<div>
             <label className="block text-sm font-medium mb-2">Condition *</label>
             <select
               value={form.condition}
@@ -402,11 +404,12 @@ export default function EditListingPage() {
                 </option>
               ))}
             </select>
-          </div>
+          </div>)}
         </div>
 
         <div>
           <label className="block text-sm font-medium mb-2">Description *</label>
+          {form.category === 'sublease' ? <p className="mb-2 text-sm text-[var(--m-muted)]">{t('sublease.hint')}</p> : null}
           <textarea
             required
             rows={5}
@@ -483,7 +486,7 @@ export default function EditListingPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">Pickup zone *</label>
+            <label className="block text-sm font-medium mb-2">{form.category === 'sublease' ? 'Location *' : 'Pickup zone *'}</label>
             <select
               value={form.pickupZone}
               onChange={(e) => setForm({ ...form, pickupZone: e.target.value as PickupZone })}
@@ -499,14 +502,14 @@ export default function EditListingPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-2">Pickup notes *</label>
+          <label className="block text-sm font-medium mb-2">{form.category === 'sublease' ? 'Neighborhood *' : 'Pickup notes *'}</label>
           <textarea
             required
             rows={3}
             maxLength={300}
             value={form.pickupNotes}
             onChange={(e) => setForm({ ...form, pickupNotes: e.target.value })}
-            placeholder="e.g. Johnson Center lobby near the info desk, weekdays after 2pm"
+            placeholder={form.category === 'sublease' ? 'Neighborhood or complex, not your unit number' : 'e.g. Johnson Center lobby near the info desk, weekdays after 2pm'}
             className="ui-input resize-none"
           />
           <p className="mt-1 text-right text-xs" style={{ color: 'var(--m-muted)' }}>{form.pickupNotes.length}/300</p>

@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { useAuthSession } from '@/lib/auth/useAuthSession'
 import { AuthRequiredCard } from '@/components/AuthRequiredCard'
-import { Listing, STATUS_LABELS } from '@/lib/types'
+import { Listing, STATUS_LABELS, formatPrice } from '@/lib/types'
 import { formatRecency } from '@/lib/time'
 import { StatusBadge } from '@/components/StatusBadge'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
@@ -222,7 +222,7 @@ export default function MyListingsPage() {
                       {listing.title}
                     </Link>
                     <p className="mt-1 text-sm" style={{ color: 'var(--m-muted)' }}>
-                      {listing.price === 0 ? 'Free' : `$${listing.price}`} • {listing.campusLocation} • Updated{' '}
+                      {formatPrice(listing.price, listing.category)} • {listing.campusLocation} • Updated{' '}
                       {formatRecency(listing.updatedAt)}
                     </p>
                   </div>

@@ -37,6 +37,7 @@ import {
   getDefaultListingExpiry,
   shouldCreatePriceDropNotification,
 } from '@/lib/marketplaceLifecycle'
+import { formatPrice } from '@/lib/types'
 import { conversationUnreadCount, recoverConversationSummariesFromMessages } from '@/lib/readState'
 import { wilsonScore } from '@/lib/trust'
 
@@ -243,6 +244,10 @@ function rowToRating(row: Record<string, unknown>): Rating {
 
 export const DEFAULT_PAGE_SIZE = 24
 
+// PostgREST filter: still within its listing window. Expired listings leave the
+// public feed; the seller still sees them in My Listings and can refresh them.
+const notExpired = () => `expires_at.is.null,expires_at.gt.${new Date().toISOString()}`
+
 function buildListingsQuery(db: ReturnType<typeof getSupabaseAdmin>, query: ListingQuery | undefined) {
   let q = db.from('listings').select('*').is('deleted_at', null)
 
@@ -256,6 +261,8 @@ function buildListingsQuery(db: ReturnType<typeof getSupabaseAdmin>, query: List
   // seller checking their own sold items) overrides this.
   if (query?.status)         q = q.eq('status', query.status)
   else if (!query?.showHidden) q = q.neq('status', 'sold')
+  // Admins too: showHidden is about moderation, and /admin lists everything.
+  if (query?.status !== 'sold') q = q.or(notExpired())
 
   if (query?.category)       q = q.eq('category', query.category)
   if (query?.listingKind)    q = q.eq('listing_kind', query.listingKind)
@@ -386,6 +393,7 @@ export async function listingsCountByCategory(): Promise<Record<string, number>>
     .is('deleted_at', null)
     .in('moderation_state', ['visible', 'flagged'])
     .neq('status', 'sold')
+    .or(notExpired())
   if (suspended) q = q.not('seller_id', 'in', suspended)
   const { data, error } = await q
   if (error) throw new Error(error.message)
@@ -1249,7 +1257,7 @@ async function notifyPriceWatchers(listing: Listing, previousPrice: number): Pro
       userId: watch.userId,
       type: 'price-drop',
       title: 'Price dropped',
-      body: `${listing.title} is now $${listing.price}.`,
+      body: `${listing.title} is now ${formatPrice(listing.price, listing.category)}.`,
       link: `/item/${listing.id}`,
       meta: { listingId: listing.id, previousPrice, nextPrice: listing.price },
     })
@@ -1284,7 +1292,7 @@ async function notifyWantedMatches(listing: Listing): Promise<void> {
       userId: wanted.sellerId,
       type: 'wanted-match',
       title: 'A listing matching what you want was just posted',
-      body: `${listing.title} — $${listing.price} matches your "${wanted.title}" wanted post.`,
+      body: `${listing.title} — ${formatPrice(listing.price, listing.category)} matches your "${wanted.title}" wanted post.`,
       link: `/item/${listing.id}`,
       meta: { listingId: listing.id, wantedListingId: wanted.id },
     }).catch((err) => console.error('notifyWantedMatches notificationsCreate error:', err))
@@ -1330,7 +1338,7 @@ async function notifySavedSearchMatches(listing: Listing): Promise<void> {
       userId: search.userId,
       type: 'saved-search-match',
       title: 'New match for your saved search',
-      body: `${listing.title} — $${listing.price} matches "${search.label}".`,
+      body: `${listing.title} — ${formatPrice(listing.price, listing.category)} matches "${search.label}".`,
       link: `/item/${listing.id}`,
       meta: { listingId: listing.id, savedSearchId: search.id },
     }).catch((err) => console.error('notifySavedSearchMatches notificationsCreate error:', err))

@@ -4,12 +4,12 @@ import React, { FormEvent, useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { CAMPUS_LOCATIONS, LOCATION_LABELS, CampusLocation, Listing } from '@/lib/types'
+import { CAMPUS_LOCATIONS, LOCATION_LABELS, CampusLocation, Listing, formatPrice } from '@/lib/types'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 
 /* ── Rotating word suggestions (Karrot-style animation) ───── */
 const ROTATING_WORDS = [
-  'textbooks', 'desks', 'bikes', 'hoodies', 'monitors', 'printers', 'keyboards', 'lamps',
+  'textbooks', 'subleases', 'desks', 'bikes', 'hoodies', 'monitors', 'printers', 'keyboards', 'lamps',
 ]
 
 const SUGGESTED_BATCHES = [
@@ -197,7 +197,7 @@ function FeaturedCollage({ listings }: { listings: Listing[] }) {
           >
             <p className="truncate text-[13px] font-semibold text-white">{listing.title}</p>
             <p className="text-[12px] font-bold text-white/90">
-              {listing.price === 0 ? 'Free' : `$${listing.price}`}
+              {formatPrice(listing.price, listing.category)}
             </p>
           </div>
         </Link>

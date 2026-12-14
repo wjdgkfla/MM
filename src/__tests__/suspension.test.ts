@@ -90,3 +90,22 @@ describe('suspended accounts', () => {
     expect(res.status).toBe(404)
   })
 })
+
+describe('expired listings', () => {
+  const excludesExpired = () =>
+    calls.some((c) => c[0] === 'listings' && c[1] === 'or' && String(c[2]).startsWith('expires_at.is.null,expires_at.gt.'))
+
+  it('are left out of browse and category counts', async () => {
+    await listingsFindMany({})
+    expect(excludesExpired()).toBe(true)
+
+    calls.length = 0
+    await listingsCountByCategory()
+    expect(excludesExpired()).toBe(true)
+  })
+
+  it('still appear when browsing sold items', async () => {
+    await listingsFindMany({ status: 'sold' })
+    expect(excludesExpired()).toBe(false)
+  })
+})

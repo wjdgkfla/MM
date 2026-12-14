@@ -18,6 +18,7 @@ import {
   REPORT_REASON_LABELS,
   ReportReason,
   PublicSeller,
+  formatPrice,
 } from '@/lib/types'
 import { formatPostedDate, formatRecency } from '@/lib/time'
 import { useFavorites } from '@/lib/useFavorites'
@@ -174,7 +175,8 @@ export default function ItemPageClient() {
     )
   }
 
-  const priceLabel = listing.price === 0 ? 'Free' : `$${listing.price}`
+  const priceLabel = formatPrice(listing.price, listing.category)
+  const isSublease = listing.category === 'sublease'
   const listingIsSaved = isSaved(listing.id)
   const signInRedirect = `/sign-in?redirect=${encodeURIComponent(`/item/${listing.id}`)}`
   const isOwnListing = Boolean(session && session.userId === listing.sellerId)
@@ -356,7 +358,7 @@ export default function ItemPageClient() {
               <h1 className="font-display text-display-sm font-black leading-tight" style={{ color: 'var(--m-ink)' }}>
                 {listing.title}
               </h1>
-              <p className="mt-2 text-sm text-[var(--m-muted)]">Condition: {CONDITION_LABELS[listing.condition]}</p>
+              {isSublease ? null : <p className="mt-2 text-sm text-[var(--m-muted)]">Condition: {CONDITION_LABELS[listing.condition]}</p>}
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-[var(--m-soft)] px-2 py-1 text-xs text-[var(--m-ink)]">
                   {CATEGORY_LABELS[listing.category]}
@@ -393,6 +395,8 @@ export default function ItemPageClient() {
 
             <div className="ui-surface p-5 sm:p-6">
               <h2 className="text-base font-semibold text-[var(--m-ink)]">Trust & safety</h2>
+              {isSublease ? <p className="mt-3 text-sm text-[var(--m-ink)]">{t('sublease.safety')}</p> : null}
+              {isSublease ? null : (
               <div className="mt-3 flex flex-wrap gap-2">
                 <span
                   className="inline-flex items-center gap-1.5 rounded-full bg-[var(--m-soft)] px-2.5 py-1 text-xs font-medium text-[var(--m-ink)]"
@@ -420,6 +424,7 @@ export default function ItemPageClient() {
                   Check before paying
                 </span>
               </div>
+              )}
 
               {!isOwnListing ? (
                 <div className="mt-4 border-t pt-4" style={{ borderColor: 'var(--m-line)' }}>
@@ -598,7 +603,7 @@ export default function ItemPageClient() {
                   type="button"
                   onClick={async () => {
                     const shareUrl = `${window.location.origin}/item/${listing.id}`
-                    const shareData = { title: listing.title, text: `${listing.title} — $${listing.price} on Mason Market`, url: shareUrl }
+                    const shareData = { title: listing.title, text: `${listing.title} — ${priceLabel} on Mason Market`, url: shareUrl }
                     if (navigator.share) {
                       try {
                         await navigator.share(shareData)
@@ -640,7 +645,7 @@ export default function ItemPageClient() {
             </div>
 
             <div className="rounded-[var(--r-lg)] p-5 text-white relative overflow-hidden" style={{ background: 'var(--m-green)' }}>
-              <p className="font-mono-label text-[10px] uppercase tracking-[0.16em] opacity-80">Pickup zone</p>
+              <p className="font-mono-label text-[10px] uppercase tracking-[0.16em] opacity-80">{isSublease ? 'Location' : 'Pickup zone'}</p>
               <p className="font-display text-display-xs font-black mt-0.5">{PICKUP_ZONE_LABELS[listing.pickupZone]}</p>
               <p className="text-[12px] opacity-90 mt-1">{listing.pickupNotes}</p>
             </div>

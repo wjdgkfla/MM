@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
-import { Listing, CONDITION_LABELS, PICKUP_ZONE_LABELS } from '@/lib/types'
+import { Listing, CONDITION_LABELS, PICKUP_ZONE_LABELS, formatPrice, CATEGORY_LABELS } from '@/lib/types'
 import { formatRecency } from '@/lib/time'
 import { badgeToneByTrust, trustBadgeLabel } from '@/lib/trust'
 
@@ -27,6 +27,7 @@ function getInitials(name: string): string {
 /** Background tint per category — keeps cards visually distinct */
 const CAT_BG: Record<string, string> = {
   textbooks:   '#f7eded',
+  sublease:    '#e8f4f6',
   electronics: '#e9eff8',
   furniture:   '#f7f0e7',
   clothing:    '#e9f2ed',
@@ -37,7 +38,7 @@ const CAT_BG: Record<string, string> = {
 
 export function ListingCard({ listing, isSaved = false, onToggleSave }: ListingCardProps) {
   const [sellerHovered, setSellerHovered] = useState(false)
-  const priceLabel  = listing.price === 0 ? 'Free' : `$${listing.price}`
+  const priceLabel  = formatPrice(listing.price, listing.category)
   const coverImage  = listing.coverImageUrl || listing.imageUrls[0] || FALLBACK_IMAGE
   const isReserved  = listing.status === 'reserved'
   const isSold      = listing.status === 'sold'
@@ -186,7 +187,7 @@ export function ListingCard({ listing, isSaved = false, onToggleSave }: ListingC
             className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
             style={{ background: 'var(--m-soft)', color: 'var(--m-muted)' }}
           >
-            {CONDITION_LABELS[listing.condition]}
+            {listing.category === 'sublease' ? CATEGORY_LABELS.sublease : CONDITION_LABELS[listing.condition]}
           </span>
         </div>
 
