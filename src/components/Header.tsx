@@ -191,6 +191,7 @@ export function Header() {
                         [t('header.notifications'), '/notifications'],
                         [t('header.myPosts'), '/my-listings'],
                         [t('header.saved'), '/saved'],
+                        [t('history.title'), '/history'],
                         [t('header.messages'), '/messages'],
                       ].map(([label, href]) => (
                         <Link key={href} href={href} onClick={() => setAccountOpen(false)} className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold hover:bg-[var(--m-soft)]" style={{ color: 'var(--m-ink)' }}>

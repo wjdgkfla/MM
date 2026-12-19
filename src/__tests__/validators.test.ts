@@ -40,3 +40,10 @@ describe('sanitizeRedirectPath', () => {
     expect(sanitizeRedirectPath('')).toBe('/')
   })
 })
+
+test('sanitizeRedirectPath rejects control characters that browsers strip', () => {
+  expect(sanitizeRedirectPath('/\t/evil.com')).toBe('/')
+  expect(sanitizeRedirectPath('/\n/evil.com')).toBe('/')
+  expect(sanitizeRedirectPath('/a\\b')).toBe('/')
+  expect(sanitizeRedirectPath('/messages?listingId=1')).toBe('/messages?listingId=1')
+})

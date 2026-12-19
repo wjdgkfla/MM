@@ -8,6 +8,7 @@ import {
   reportsCreate,
   reportsUpdateStatus,
   reportsFindByUserAndListing,
+  reportsHasOpenUserReport,
   adminActivityCreate,
   usersFindById,
 } from '@/lib/data/supabaseDataAccess'
@@ -63,6 +64,10 @@ export async function POST(request: NextRequest) {
       }
       if (reportedUserId === session.userId) {
         return NextResponse.json({ error: 'You cannot report yourself' }, { status: 400 })
+      }
+
+      if (await reportsHasOpenUserReport(session.userId, reportedUserId)) {
+        return NextResponse.json({ error: 'You already have an open report about this user' }, { status: 409 })
       }
 
       const report = await reportsCreate({

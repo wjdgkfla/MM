@@ -76,6 +76,8 @@ export default function MyListingsPage() {
   ]
 
   const updateStatus = async (id: string, nextStatus: ListingStatusAction) => {
+    const current = listings.find((item) => item.id === id)
+    if (current?.status === 'reserved' && nextStatus === 'available' && !window.confirm(t('sale.relistConfirm'))) return
     setBusyId(id)
     try {
       const res = await fetch(`/api/listings/${id}`, {

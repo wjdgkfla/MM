@@ -22,6 +22,21 @@ export default function SettingsPage() {
   const [password, setPassword] = useState('')
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
+  const [blocked, setBlocked] = useState<{ id: string; name: string }[]>([])
+
+  useEffect(() => {
+    if (!session) return
+    fetch('/api/blocks')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setBlocked(Array.isArray(data) ? data : []))
+      .catch(() => {})
+  }, [session])
+
+  const unblock = async (id: string) => {
+    const res = await fetch(`/api/blocks?blockedId=${id}`, { method: 'DELETE' }).catch(() => null)
+    if (res?.ok) setBlocked((current) => current.filter((user) => user.id !== id))
+    else setMessage(t('settings.saveError'))
+  }
 
   useEffect(() => {
     if (!session) return
@@ -152,6 +167,19 @@ export default function SettingsPage() {
 
         {message ? <p className="text-sm text-[var(--m-ink)]">{message}</p> : null}
         <button type="button" onClick={save} disabled={saving} className="ui-btn-primary">{saving ? t('common.saving') : t('settings.save')}</button>
+      </section>
+
+      <section className="ui-surface mt-6 space-y-3 p-5">
+        <h2 className="font-semibold text-[var(--m-ink)]">{t('settings.blocked')}</h2>
+        {blocked.length === 0 ? <p className="text-sm text-[var(--m-muted)]">{t('settings.noBlocked')}</p> : null}
+        {blocked.map((user) => (
+          <div key={user.id} className="flex items-center justify-between gap-3">
+            <span className="min-w-0 truncate text-sm text-[var(--m-ink)]">{user.name}</span>
+            <button type="button" onClick={() => unblock(user.id)} className="ui-btn-secondary shrink-0">
+              {t('settings.unblock')}
+            </button>
+          </div>
+        ))}
       </section>
 
       <form onSubmit={deleteAccount} className="ui-surface mt-6 space-y-3 p-5">

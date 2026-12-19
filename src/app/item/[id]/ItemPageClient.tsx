@@ -184,6 +184,7 @@ export default function ItemPageClient() {
   const sellerStatusActions = statusActionsByCurrentStatus[listing.status]
 
   const handleStatusChange = async (nextStatus: Listing['status']) => {
+    if (listing.status === 'reserved' && nextStatus === 'available' && !window.confirm(t('sale.relistConfirm'))) return
     setActionError('')
     setActionBusy(true)
     try {
@@ -445,8 +446,8 @@ export default function ItemPageClient() {
                   {showReportForm ? (
                     <form onSubmit={handleSubmitReport} className="mt-3 space-y-3 rounded-xl border bg-[var(--m-soft)] p-3" style={{ borderColor: 'var(--m-line)' }}>
                       <div>
-                        <label className="mb-1 block text-sm font-medium text-[var(--m-ink)]">Reason</label>
-                        <select
+                        <label htmlFor="item-field-1" className="mb-1 block text-sm font-medium text-[var(--m-ink)]">Reason</label>
+                        <select id="item-field-1"
                           value={reportReason}
                           onChange={(e) => setReportReason(e.target.value as ReportReason)}
                           className="ui-input"
@@ -460,8 +461,8 @@ export default function ItemPageClient() {
                       </div>
 
                       <div>
-                        <label className="mb-1 block text-sm font-medium text-[var(--m-ink)]">Notes (optional)</label>
-                        <textarea
+                        <label htmlFor="item-field-2" className="mb-1 block text-sm font-medium text-[var(--m-ink)]">Notes (optional)</label>
+                        <textarea id="item-field-2"
                           rows={3}
                           maxLength={500}
                           value={reportNotes}
@@ -699,7 +700,7 @@ export default function ItemPageClient() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
           onClick={() => { setShowOfferModal(false); setOfferFeedback('') }}
         >
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" aria-label="Make an offer" className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-lg font-bold text-[var(--m-ink)]">Make an offer</h2>
             <p className="mt-1 text-sm text-[var(--m-muted)]">
               Listed at{' '}
@@ -714,6 +715,7 @@ export default function ItemPageClient() {
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--m-muted)]">$</span>
                 <input
                   type="number"
+                  aria-label="Your offer in dollars"
                   min="1"
                   max="100000"
                   step="1"

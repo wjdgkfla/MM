@@ -339,10 +339,10 @@ export default function SellPage() {
                 <p className="font-display text-display-xs font-black">Photos</p>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>
+                <label htmlFor="sell-field-1" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>
                   Photos {form.listingKind === 'sell' ? <span className="text-red-500">*</span> : <span style={{ color: 'var(--m-muted)' }}>(optional for Wanted)</span>}
                 </label>
-                <input
+                <input id="sell-field-1"
                   type="file"
                   accept="image/*"
                   multiple
@@ -387,8 +387,8 @@ export default function SellPage() {
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Title *</label>
-                  <input
+                  <label htmlFor="sell-field-2" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Title *</label>
+                  <input id="sell-field-2"
                     type="text"
                     required
                     maxLength={100}
@@ -404,10 +404,10 @@ export default function SellPage() {
                   <p className="text-sm font-medium mb-3" style={{ color: 'var(--m-ink)' }}>Basic details</p>
                   <div className="grid gap-4 sm:grid-cols-3">
                     <div>
-                      <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{form.category === 'sublease' ? 'Monthly rent *' : 'Price *'}</label>
+                      <label htmlFor="sell-field-3" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{form.category === 'sublease' ? 'Monthly rent *' : 'Price *'}</label>
                       <div className="relative">
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--m-muted)]">$</span>
-                        <input
+                        <input id="sell-field-3"
                           type="number"
                           required
                           min="0"
@@ -421,8 +421,8 @@ export default function SellPage() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Category *</label>
-                      <select
+                      <label htmlFor="sell-field-4" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Category *</label>
+                      <select id="sell-field-4"
                         value={form.category}
                         onChange={(e) => setForm({ ...form, category: e.target.value as Category })}
                         className="ui-input"
@@ -436,8 +436,8 @@ export default function SellPage() {
                     </div>
 
                     {form.category === 'sublease' ? null : (<div>
-                      <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Condition *</label>
-                      <select
+                      <label htmlFor="sell-field-5" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Condition *</label>
+                      <select id="sell-field-5"
                         value={form.condition}
                         onChange={(e) => setForm({ ...form, condition: e.target.value as Condition })}
                         className="ui-input"
@@ -453,9 +453,9 @@ export default function SellPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Description *</label>
+                  <label htmlFor="sell-field-6" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Description *</label>
                   {form.category === 'sublease' ? <p className="mb-2 text-sm text-[var(--m-muted)]">{t('sublease.hint')}</p> : null}
-                  <textarea
+                  <textarea id="sell-field-6"
                     required
                     rows={5}
                     maxLength={3000}
@@ -472,8 +472,8 @@ export default function SellPage() {
                     <p className="text-sm font-medium mb-3" style={{ color: 'var(--m-ink)' }}>Course material details (optional)</p>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
-                        <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Course code</label>
-                        <input
+                        <label htmlFor="sell-field-7" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Course code</label>
+                        <input id="sell-field-7"
                           type="text"
                           value={form.courseCode}
                           onChange={(e) => setForm({ ...form, courseCode: e.target.value })}
@@ -482,8 +482,8 @@ export default function SellPage() {
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Professor</label>
-                        <input
+                        <label htmlFor="sell-field-8" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Professor</label>
+                        <input id="sell-field-8"
                           type="text"
                           value={form.professorName}
                           onChange={(e) => setForm({ ...form, professorName: e.target.value })}
@@ -492,8 +492,8 @@ export default function SellPage() {
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Edition</label>
-                        <input
+                        <label htmlFor="sell-field-9" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Edition</label>
+                        <input id="sell-field-9"
                           type="text"
                           value={form.edition}
                           onChange={(e) => setForm({ ...form, edition: e.target.value })}
@@ -502,8 +502,8 @@ export default function SellPage() {
                         />
                       </div>
                       <div className="sm:col-span-2">
-                        <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Bundle notes</label>
-                        <input
+                        <label htmlFor="sell-field-10" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Bundle notes</label>
+                        <input id="sell-field-10"
                           type="text"
                           value={form.bundleNotes}
                           onChange={(e) => setForm({ ...form, bundleNotes: e.target.value })}
@@ -528,8 +528,8 @@ export default function SellPage() {
                   </button>
                   {showAdvanced && (
                     <div className="mt-3">
-                      <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Tags (optional)</label>
-                      <input
+                      <label htmlFor="sell-field-11" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Tags (optional)</label>
+                      <input id="sell-field-11"
                         type="text"
                         value={form.tags}
                         onChange={(e) => setForm({ ...form, tags: e.target.value })}
@@ -560,8 +560,8 @@ export default function SellPage() {
                   <p className="text-sm font-medium mb-3" style={{ color: 'var(--m-ink)' }}>Pickup setup</p>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Campus *</label>
-                      <select
+                      <label htmlFor="sell-field-12" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Campus *</label>
+                      <select id="sell-field-12"
                         value={form.campusLocation}
                         onChange={(e) => setForm({ ...form, campusLocation: e.target.value as CampusLocation })}
                         className="ui-input"
@@ -575,8 +575,8 @@ export default function SellPage() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{form.category === 'sublease' ? 'Location *' : 'Pickup zone *'}</label>
-                      <select
+                      <label htmlFor="sell-field-13" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{form.category === 'sublease' ? 'Location *' : 'Pickup zone *'}</label>
+                      <select id="sell-field-13"
                         value={form.pickupZone}
                         onChange={(e) => setForm({ ...form, pickupZone: e.target.value as PickupZone })}
                         className="ui-input"
@@ -592,8 +592,8 @@ export default function SellPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{form.category === 'sublease' ? 'Neighborhood *' : 'Pickup notes *'}</label>
-                  <textarea
+                  <label htmlFor="sell-field-14" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{form.category === 'sublease' ? 'Neighborhood *' : 'Pickup notes *'}</label>
+                  <textarea id="sell-field-14"
                     required
                     rows={3}
                     maxLength={300}

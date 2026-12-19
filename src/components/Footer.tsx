@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
+import { SUPPORT_EMAIL } from '@/lib/support'
 
 export function Footer() {
   const { t } = useLocale()
@@ -28,7 +29,10 @@ export function Footer() {
         <p className="mt-2 flex justify-center gap-4 text-xs text-[var(--m-muted)]">
           <Link href="/privacy" className="hover:text-[var(--m-green)]">{t('footer.privacy')}</Link>
           <Link href="/terms" className="hover:text-[var(--m-green)]">{t('footer.terms')}</Link>
+          <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-[var(--m-green)]">{t('footer.contact')}</a>
+          <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Mason Market bug report')}&body=${encodeURIComponent('What happened?\n\nWhich page?\n\nPhone or computer?\n')}`} className="hover:text-[var(--m-green)]">{t('footer.reportBug')}</a>
         </p>
+        <p className="mx-auto mt-2 max-w-narrow text-center text-xs text-[var(--m-muted)]">{t('footer.disclaimer')}</p>
       </div>
     </footer>
   )

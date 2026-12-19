@@ -28,7 +28,7 @@ function patch(action: string) {
   return PATCH(
     new NextRequest('http://localhost/api/transactions/t1', {
       method: 'PATCH',
-      body: JSON.stringify({ action }),
+      body: JSON.stringify({ action, meetupZone: 'johnson-center', meetupTime: '2030-01-01T12:00:00Z' }),
     }),
     { params: Promise.resolve({ id: 't1' }) }
   )
@@ -84,6 +84,13 @@ describe('PATCH /api/transactions/[id] meetup confirmation', () => {
     proposedBy('buyer')
     expect((await patch('confirm-meetup')).status).toBe(409)
     expect(mockConfirmMeetup).not.toHaveBeenCalled()
+  })
+
+  test('a meetup that changed after it was shown is not confirmed', async () => {
+    proposedBy('seller')
+    mockConfirmMeetup.mockResolvedValue(null)
+    expect((await patch('confirm-meetup')).status).toBe(409)
+    expect(mockConfirmMeetup).toHaveBeenCalledWith('t1', 'johnson-center', '2030-01-01T12:00:00Z')
   })
 
   test('the other person can', async () => {

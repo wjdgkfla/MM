@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 import { LegalDoc, LegalPage } from '@/components/LegalPage'
+import { SUPPORT_EMAIL } from '@/lib/support'
 
 export const metadata: Metadata = { title: 'Terms of Use | Mason Market' }
 
 const en: LegalDoc = {
   title: 'Terms of Use',
-  updated: 'Last updated December 12, 2026',
+  updated: 'Last updated December 18, 2026',
   sections: [
     { heading: 'Who can use Mason Market', body: [
       'You need a GMU email address. One account per person, and you are responsible for what happens on it.',
@@ -25,12 +26,13 @@ const en: LegalDoc = {
     { heading: 'No warranty', body: [
       'The site is provided as is. To the extent the law allows, we are not liable for losses from a trade or from the site being unavailable.',
     ] },
+    { heading: 'Contact', body: [`Mason Market is not affiliated with or endorsed by George Mason University. Contact us at ${SUPPORT_EMAIL}.`] },
   ],
 }
 
 const ko: LegalDoc = {
   title: '이용약관',
-  updated: '최종 수정일: 2026년 12월 12일',
+  updated: '최종 수정일: 2026년 12월 18일',
   sections: [
     { heading: '이용 대상', body: [
       'GMU 이메일이 필요합니다. 한 사람당 하나의 계정만 사용할 수 있으며, 계정에서 일어나는 활동에 대한 책임은 본인에게 있습니다.',
@@ -50,6 +52,7 @@ const ko: LegalDoc = {
     { heading: '보증의 부인', body: [
       '사이트는 있는 그대로 제공됩니다. 법이 허용하는 범위에서, 거래나 서비스 중단으로 인한 손해에 책임지지 않습니다.',
     ] },
+    { heading: '문의', body: [`Mason Market은 George Mason University와 제휴하거나 승인받은 서비스가 아닙니다. 문의: ${SUPPORT_EMAIL}`] },
   ],
 }
 

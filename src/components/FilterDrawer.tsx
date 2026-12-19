@@ -73,6 +73,10 @@ export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalC
 
       {/* Drawer */}
       <div
+        role="dialog"
+        aria-label="Filters"
+        // Off-screen when closed, so keep its controls out of the tab order too.
+        inert={!open}
         className="fixed bottom-0 right-0 top-0 z-50 flex flex-col border-l bg-white"
         style={{
           width: 380,
@@ -85,7 +89,7 @@ export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalC
         {/* Header */}
         <div className="flex items-center justify-between border-b px-5 py-4" style={{ borderColor: 'var(--m-line)' }}>
           <h2 className="text-[16px] font-bold" style={{ color: 'var(--m-ink)' }}>Filters</h2>
-          <button onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-[var(--m-soft)]" style={{ color: 'var(--m-muted)', background: 'transparent', border: 'none', cursor: 'pointer' }}>
+          <button onClick={onClose} aria-label="Close filters" className="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-[var(--m-soft)]" style={{ color: 'var(--m-muted)', background: 'transparent', border: 'none', cursor: 'pointer' }}>
             <svg viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
           </button>
         </div>
@@ -184,12 +188,12 @@ export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalC
           <section>
             <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--m-muted)' }}>Price range</p>
             <div className="flex items-center gap-2">
-              <input type="number" placeholder="Min $" value={filters.minPrice}
+              <input type="number" placeholder="Min $" aria-label="Minimum price" value={filters.minPrice}
                 onChange={e => onChange({ minPrice: e.target.value })}
                 className="h-11 w-full rounded-2xl border bg-white px-3 text-[13px] outline-none"
                 style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)' }}/>
               <span style={{ color: 'var(--m-muted)' }}>—</span>
-              <input type="number" placeholder="Max $" value={filters.maxPrice}
+              <input type="number" placeholder="Max $" aria-label="Maximum price" value={filters.maxPrice}
                 onChange={e => onChange({ maxPrice: e.target.value })}
                 className="h-11 w-full rounded-2xl border bg-white px-3 text-[13px] outline-none"
                 style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)' }}/>
@@ -207,6 +211,7 @@ export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalC
             <input
               type="text"
               placeholder="e.g. MATH 113, CS 310"
+              aria-label="Course code"
               value={filters.courseTag}
               onChange={e => onChange({ courseTag: e.target.value })}
               className="h-11 w-full rounded-2xl border bg-white px-4 text-[13px] outline-none"

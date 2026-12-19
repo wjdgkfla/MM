@@ -5,6 +5,7 @@ import { getSessionFromRequest } from '@/lib/auth/session'
 import { normalizeListingInput } from '@/lib/listingValidation'
 import { deleteListingStorageObjects } from '@/lib/uploadValidation'
 import { canTransitionListingStatus } from '@/lib/marketplaceLifecycle'
+import { notifyCancelled } from '@/lib/saleNotifications'
 import {
   listingsFindById,
   listingsCountBySellerId,
@@ -15,6 +16,7 @@ import {
   usersFindById,
   usersReputationSummary,
   transactionsFindByListingId,
+  transactionsCancelOpenForListing,
   ratingsFindByReviewerAndTransaction,
 } from '@/lib/data/supabaseDataAccess'
 
@@ -112,6 +114,12 @@ export async function PATCH(
         { error: `Invalid status transition from ${existing.status} to ${nextStatus}` },
         { status: 400 }
       )
+    }
+
+    // Cancel first: if it fails, the listing stays reserved rather than leaving a live sale behind.
+    if (nextStatus === 'available' && existing.status !== 'available') {
+      const cancelled = await transactionsCancelOpenForListing(id, 'Seller relisted the item')
+      await Promise.all(cancelled.map((t) => notifyCancelled(t, session.userId)))
     }
 
     const listing = await listingsUpdateStatus(id, nextStatus)
@@ -239,6 +247,11 @@ export async function DELETE(
     // Deliberately not deleting the listing's storage objects here: a soft-deleted listing may
     // still need admin review or restoration, and the images are evidence for that. Storage
     // cleanup for soft-deleted listings belongs in a later hard-delete/retention pass, not here.
+    if (existing.status === 'reserved') {
+      const cancelled = await transactionsCancelOpenForListing(id, 'Listing removed')
+      await Promise.all(cancelled.map((t) => notifyCancelled(t, session.userId)))
+    }
+
     const deleted = await listingsRemove(id, session.userId)
     if (!deleted) {
       return NextResponse.json({ error: 'Listing not found' }, { status: 404 })

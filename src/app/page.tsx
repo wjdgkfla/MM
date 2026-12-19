@@ -9,9 +9,10 @@ import { SubNavRail } from '@/components/SubNavRail'
 import { FilterDrawer, FilterState } from '@/components/FilterDrawer'
 import { SeasonalRibbon } from '@/components/SeasonalRibbon'
 import { useFavorites } from '@/lib/useFavorites'
-import { CAMPUS_LOCATIONS, CampusLocation, CATEGORIES, Category, Listing, LISTING_KINDS, ListingKind, CONDITION_LABELS, LOCATION_LABELS, PICKUP_ZONE_LABELS } from '@/lib/types'
+import { CAMPUS_LOCATIONS, CampusLocation, CATEGORIES, CONDITIONS, PICKUP_ZONES, Category, Listing, LISTING_KINDS, ListingKind, CONDITION_LABELS, LOCATION_LABELS, PICKUP_ZONE_LABELS } from '@/lib/types'
 import { useAuthSession } from '@/lib/auth/useAuthSession'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
+import { showToast } from '@/components/Toast'
 
 type SortOption = 'newest' | 'oldest' | 'price-asc' | 'price-desc'
 
@@ -98,8 +99,24 @@ function HomeContent() {
     const kind = searchParams.get('listingKind')
     setSearch(q)
     setCategory(c && CATEGORIES.includes(c as Category) ? (c as Category) : null)
+    const value = (key: string) => searchParams.get(key) || ''
+    const oneOf = <T extends string>(key: string, allowed: readonly T[]) =>
+      allowed.includes(value(key) as T) ? (value(key) as T) : ''
+    const fromUrl: Partial<FilterState> = {
+      pickupZone: oneOf('pickupZone', PICKUP_ZONES),
+      condition: oneOf('condition', CONDITIONS),
+      status: oneOf('status', ['available', 'reserved'] as const),
+      minPrice: value('minPrice'),
+      maxPrice: value('maxPrice'),
+      freeOnly: value('freeOnly') === 'true',
+      courseTag: value('courseTag'),
+    }
+    const sortParam = oneOf('sort', ['newest', 'oldest', 'price-asc', 'price-desc'] as const)
+    if (sortParam) setSort(sortParam)
     setFilters((prev) => ({
       ...prev,
+      // Only what the URL names, so chip links don't wipe filters already chosen.
+      ...Object.fromEntries(Object.entries(fromUrl).filter(([, v]) => v)),
       campusLocation: campus && CAMPUS_LOCATIONS.includes(campus as CampusLocation) ? (campus as CampusLocation) : '',
       listingKind: kind && LISTING_KINDS.includes(kind as ListingKind) ? (kind as ListingKind) : '',
     }))
@@ -134,11 +151,12 @@ function HomeContent() {
   const saveCurrentSearch = async () => {
     if (!session) { router.push('/sign-in?redirect=/'); return }
     const label = search || category || 'Mason Market search'
-    await fetch('/api/saved-searches', {
+    const res = await fetch('/api/saved-searches', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ label, query: search, filters: { category, ...filters, sort } }),
-    })
+    }).catch(() => null)
+    showToast(res?.ok ? 'Search saved' : 'Could not save this search', res?.ok ? 'success' : 'error')
   }
 
   const notifyMe = async () => {
@@ -341,7 +359,7 @@ function HomeContent() {
               {category && (
                 <span className="flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-medium" style={{ borderColor: 'var(--m-ink)', color: 'var(--m-ink)' }}>
                   {category}
-                  <button onClick={() => setCategory(null)} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', color: 'var(--m-muted)' }}>
+                  <button onClick={() => setCategory(null)} aria-label={`Remove filter: ${category}`} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', color: 'var(--m-muted)' }}>
                     <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
                   </button>
                 </span>

@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { after, NextRequest, NextResponse } from 'next/server'
 import { getSessionFromRequest } from '@/lib/auth/session'
 import { isValidEntityId } from '@/lib/validators'
 import { MEETUP_STATUSES, PICKUP_ZONES, PRESENCE_STATUSES } from '@/lib/types'
@@ -9,6 +9,7 @@ import {
   messagesCreate,
   conversationsListByUser,
   conversationsMarkRead,
+  usersDisplayNames,
   usersFindById,
   blocksIsBlocked,
 } from '@/lib/data/supabaseDataAccess'
@@ -46,7 +47,11 @@ export async function GET(request: NextRequest) {
 
     // No listingId — return full inbox for the session user
     const inbox = await conversationsListByUser(session.userId)
-    return NextResponse.json(inbox)
+    // Display names are already public on seller pages; without them a seller
+    // can't tell buyers apart (or know whom they're blocking).
+    const peerOf = (ids: string[]) => ids.find((id) => id !== session.userId) || ''
+    const names = await usersDisplayNames(inbox.map((c) => peerOf(c.participantIds)).filter(Boolean))
+    return NextResponse.json(inbox.map((c) => ({ ...c, peerName: names.get(peerOf(c.participantIds)) })))
   } catch (err) {
     console.error('GET /api/messages error:', err)
     return NextResponse.json({ error: 'Failed to load messages' }, { status: 500 })
@@ -175,13 +180,15 @@ export async function POST(request: NextRequest) {
       presenceStatus: presenceStatus || undefined,
     })
 
-    // Fire push notification to recipient (non-blocking)
-    sendPushToUser(String(toUserId), {
-      title: 'New message on Mason Market',
-      body: String(messageBody).slice(0, 100),
-      url: '/messages',
-      tag: `msg-${String(listingId)}`,
-    }).catch(() => {})
+    // after() keeps the function alive for the push without delaying the reply.
+    after(() =>
+      sendPushToUser(String(toUserId), {
+        title: 'New message on Mason Market',
+        body: String(messageBody).slice(0, 100),
+        url: '/messages',
+        tag: `msg-${String(listingId)}`,
+      }).catch(() => {})
+    )
 
     return NextResponse.json(message)
   } catch (err) {

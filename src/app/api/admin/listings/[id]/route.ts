@@ -7,6 +7,7 @@ import {
   listingsUpdateStatus,
   listingsRemove,
   adminActivityCreate,
+  transactionsCancelOpenForListing,
 } from '@/lib/data/supabaseDataAccess'
 
 export async function PATCH(
@@ -60,6 +61,9 @@ export async function PATCH(
       if (!LISTING_STATUSES.includes(status)) {
         return NextResponse.json({ error: 'Invalid listing status' }, { status: 400 })
       }
+      if (status === 'available') {
+        await transactionsCancelOpenForListing(existing.id, 'Relisted by a moderator')
+      }
       const result = await listingsUpdateStatus(existing.id, status)
       if (!result) {
         return NextResponse.json({ error: 'Listing not found' }, { status: 404 })
@@ -97,6 +101,9 @@ export async function DELETE(
       return NextResponse.json({ error: 'Listing not found' }, { status: 404 })
     }
 
+    if (existing.status === 'reserved') {
+      await transactionsCancelOpenForListing(existing.id, 'Removed by a moderator')
+    }
     const removed = await listingsRemove(existing.id, session.userId)
     if (!removed) {
       return NextResponse.json({ error: 'Listing not found' }, { status: 404 })

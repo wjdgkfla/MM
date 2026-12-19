@@ -80,6 +80,8 @@ export interface SellerProfileSnapshot {
 }
 
 export interface Listing {
+  /** Only the admin moderation view receives removed listings. */
+  deletedAt?: string
   id: string
   title: string
   description: string
@@ -373,6 +375,8 @@ export interface Transaction {
   completedAt?: string
   cancelledAt?: string
   cancellationReason?: string
+  /** Set by the transaction API for the signed-in viewer. */
+  canReview?: boolean
   createdAt: string
   updatedAt: string
 }

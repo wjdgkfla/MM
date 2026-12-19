@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 import { LegalDoc, LegalPage } from '@/components/LegalPage'
+import { SUPPORT_EMAIL } from '@/lib/support'
 
 export const metadata: Metadata = { title: 'Privacy Policy | Mason Market' }
 
 const en: LegalDoc = {
   title: 'Privacy Policy',
-  updated: 'Last updated December 12, 2026',
+  updated: 'Last updated December 18, 2026',
   sections: [
     { heading: 'What we collect', body: [
       'Your GMU email, display name, home campus, and, if you add them, a bio and profile photo.',
@@ -25,14 +26,15 @@ const en: LegalDoc = {
       'Supabase stores the database, files and sign-in accounts, and sends account emails. Vercel hosts the site. We do not sell your data.',
     ] },
     { heading: 'Deleting your account', body: [
-      'You can delete your account in Settings. That removes your listings, uploaded photos, saved items and notifications, and replaces your name and email. Messages and completed trades stay visible to the other person, shown as "Deleted user". Ratings and reports are kept.',
+      'You can delete your account in Settings. That removes your listings, uploaded photos, saved items and notifications, and replaces your name and email. Messages and completed trades stay visible to the other person, shown as "Deleted user". Ratings and reports are kept. We also keep a one-way fingerprint of your email, so that signing up again with it restores your rating history and any blocks against you.',
     ] },
+    { heading: 'Contact', body: [`Questions or requests: ${SUPPORT_EMAIL}`] },
   ],
 }
 
 const ko: LegalDoc = {
   title: '개인정보 처리방침',
-  updated: '최종 수정일: 2026년 12월 12일',
+  updated: '최종 수정일: 2026년 12월 18일',
   sections: [
     { heading: '수집하는 정보', body: [
       'GMU 이메일, 표시 이름, 주 캠퍼스, 그리고 직접 추가한 경우 자기소개와 프로필 사진.',
@@ -52,8 +54,9 @@ const ko: LegalDoc = {
       'Supabase가 데이터베이스, 파일, 로그인 계정을 저장하고 계정 관련 이메일을 발송합니다. Vercel이 사이트를 호스팅합니다. 데이터를 판매하지 않습니다.',
     ] },
     { heading: '계정 삭제', body: [
-      '설정에서 계정을 삭제할 수 있습니다. 매물, 업로드한 사진, 저장 항목, 알림이 삭제되고 이름과 이메일이 지워집니다. 메시지와 완료된 거래는 상대방에게 "Deleted user"로 계속 보입니다. 평가와 신고 기록은 보관됩니다.',
+      '설정에서 계정을 삭제할 수 있습니다. 매물, 업로드한 사진, 저장 항목, 알림이 삭제되고 이름과 이메일이 지워집니다. 메시지와 완료된 거래는 상대방에게 "Deleted user"로 계속 보입니다. 평가와 신고 기록은 보관됩니다. 또한 같은 이메일로 다시 가입하면 평가 기록과 나에 대한 차단이 복원되도록, 이메일의 단방향 식별값을 보관합니다.',
     ] },
+    { heading: '문의', body: [`문의 및 요청: ${SUPPORT_EMAIL}`] },
   ],
 }
 

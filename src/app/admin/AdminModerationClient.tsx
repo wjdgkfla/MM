@@ -228,7 +228,7 @@ export function AdminModerationClient({
     }
   }
 
-  const listings = useMemo(() => payload?.listings || [], [payload?.listings])
+  const listings = useMemo(() => (payload?.listings || []).filter((l) => !l.deletedAt), [payload?.listings])
   const users = payload?.users || []
   const reports = payload?.reports || []
   const activity = payload?.activity || []
@@ -503,7 +503,8 @@ export function AdminModerationClient({
             </thead>
             <tbody className="divide-y divide-[var(--m-line)]">
               {reports.map((report) => {
-                const listing = listings.find((item) => item.id === report.listingId)
+                // Reports keep naming a removed listing.
+                const listing = payload?.listings.find((item) => item.id === report.listingId)
                 const seller = users.find((item) => item.id === report.sellerId)
                 return (
                   <tr key={report.id}>
@@ -512,7 +513,7 @@ export function AdminModerationClient({
                         <>
                           <p>
                             <Link href={`/item/${report.listingId}`} className="font-medium text-[var(--m-ink)] hover:text-[var(--m-green)]">
-                              {listing?.title || 'Listing removed'}
+                              {listing ? `${listing.title}${listing.deletedAt ? ' (removed)' : ''}` : 'Listing removed'}
                             </Link>
                           </p>
                           <p className="text-xs text-[var(--m-muted)]">

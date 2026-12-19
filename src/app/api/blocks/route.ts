@@ -1,13 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionFromRequest } from '@/lib/auth/session'
 import { isValidEntityId } from '@/lib/validators'
-import { usersFindById, blocksCreate, blocksRemove, blocksListByUser } from '@/lib/data/supabaseDataAccess'
+import { usersDisplayNames, usersFindById, blocksCreate, blocksRemove, blocksListByUser } from '@/lib/data/supabaseDataAccess'
 
 export async function GET(request: NextRequest) {
   try {
     const session = await getSessionFromRequest(request)
     if (!session) return NextResponse.json({ error: 'Sign in required' }, { status: 401 })
-    return NextResponse.json(await blocksListByUser(session.userId))
+    const ids = await blocksListByUser(session.userId)
+    const names = await usersDisplayNames(ids)
+    return NextResponse.json(ids.map((id) => ({ id, name: names.get(id) || 'Marketplace user' })))
   } catch (err) {
     console.error('GET /api/blocks error:', err)
     return NextResponse.json({ error: 'Failed to load blocks' }, { status: 500 })

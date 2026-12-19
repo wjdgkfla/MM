@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionFromRequest } from '@/lib/auth/session'
 import { PICKUP_ZONES } from '@/lib/types'
+import { notifyCancelled, notifyCompletion } from '@/lib/saleNotifications'
 import {
+  transactionsCancel,
   transactionsCancelMeetup,
   transactionsConfirmCompletion,
   transactionsConfirmMeetup,
@@ -77,8 +79,14 @@ export async function PATCH(
       if (transaction.meetupProposedBy === session.userId) {
         return NextResponse.json({ error: 'The other person needs to confirm the time you proposed' }, { status: 409 })
       }
-      const updated = await transactionsConfirmMeetup(id)
-      if (!updated) return NextResponse.json({ error: 'Could not confirm meetup' }, { status: 500 })
+      const { meetupZone, meetupTime } = body
+      if (typeof meetupZone !== 'string' || typeof meetupTime !== 'string') {
+        return NextResponse.json({ error: 'Invalid meetup' }, { status: 400 })
+      }
+      const updated = await transactionsConfirmMeetup(id, meetupZone, meetupTime)
+      if (!updated) {
+        return NextResponse.json({ error: 'The meetup changed. Reload and check the new time.' }, { status: 409 })
+      }
       return NextResponse.json(updated)
     }
 
@@ -94,9 +102,30 @@ export async function PATCH(
     if (action === 'confirm-completion') {
       try {
         const updated = await transactionsConfirmCompletion(id, session.userId)
-        return NextResponse.json(updated)
+        // Repeat clicks must not notify again.
+        const alreadyConfirmed =
+          transaction.status === 'completed' ||
+          (transaction.buyerId === session.userId ? transaction.buyerConfirmedAt : transaction.sellerConfirmedAt)
+        if (!alreadyConfirmed) await notifyCompletion(updated, session.userId)
+        // Someone who just completed a sale has not reviewed it yet.
+        return NextResponse.json({ ...updated, canReview: !alreadyConfirmed && updated.status === 'completed' })
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Could not confirm completion'
+        return NextResponse.json({ error: message }, { status: 409 })
+      }
+    }
+
+    if (action === 'cancel') {
+      if (isFinished) {
+        return NextResponse.json({ error: 'This transaction is no longer active' }, { status: 409 })
+      }
+      const role = transaction.buyerId === session.userId ? 'buyer' : 'seller'
+      try {
+        const updated = await transactionsCancel(id, `Cancelled by ${role}`)
+        await notifyCancelled(updated, session.userId)
+        return NextResponse.json(updated)
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Could not cancel the sale'
         return NextResponse.json({ error: message }, { status: 409 })
       }
     }

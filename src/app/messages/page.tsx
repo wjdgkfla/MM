@@ -6,8 +6,10 @@ import { Listing, Message, REPORT_REASONS, REPORT_REASON_LABELS, ReportReason, T
 import { CAMPUS_ZONE_MAP, CampusLocation, LOCATION_LABELS, PICKUP_ZONE_LABELS, PickupZone } from '@/lib/types'
 import { formatRecency } from '@/lib/time'
 import { Conversation } from '@/lib/data/contracts'
+import { pickConversationKey } from '@/lib/pickConversation'
 import { useAuthSession } from '@/lib/auth/useAuthSession'
 import { AuthRequiredCard } from '@/components/AuthRequiredCard'
+import { RatingForm } from '@/components/RatingForm'
 import { showToast } from '@/components/Toast'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { getSupabaseClient, isSupabaseClientConfigured } from '@/lib/supabase/client'
@@ -93,7 +95,7 @@ export default function MessagesPage() {
   const [counterAmount, setCounterAmount] = useState('')
   const [offerActionPending, setOfferActionPending] = useState<string | null>(null)
   const [confirmingCompletion, setConfirmingCompletion] = useState(false)
-  const didAutoSend = useRef(false)
+  const didPrefill = useRef(false)
   const isSendingRef = useRef(false)
   const threadScrollRef = useRef<HTMLDivElement>(null)
   const threadCountRef = useRef(0)
@@ -169,7 +171,9 @@ export default function MessagesPage() {
             listingSellerId: listing.sellerId,
             peerId,
             peerLabel:
-              peerId === listing.sellerId ? listing.sellerProfile.displayName : 'Interested buyer',
+              peerId === listing.sellerId
+                ? listing.sellerProfile.displayName
+                : conversation.peerName || 'Interested buyer',
             lastMessage: conversation.lastMessagePreview,
             lastMessageAt: conversation.lastMessageAt,
             unreadCount: conversation.unreadCount || 0,
@@ -180,7 +184,8 @@ export default function MessagesPage() {
 
         if (listingIdFromDetail) {
           const listing = listingsById.get(listingIdFromDetail)
-          if (listing) {
+          // A seller has nobody to start a thread with: the peer would be themselves.
+          if (listing && listing.sellerId !== currentUserId) {
             const peerId = listing.sellerId
             const key = conversationKey(listing.id, currentUserId, peerId)
 
@@ -206,30 +211,15 @@ export default function MessagesPage() {
 
         setConversations(merged)
         // Only auto-open when navigating from a specific listing page
-        setSelectedKey(listingIdFromDetail ? (merged[0]?.key || null) : null)
+        setSelectedKey(listingIdFromDetail ? pickConversationKey(merged, listingIdFromDetail, params.get('peerId')) : null)
 
-        // Auto-send "Still available?" if navigated here via that button.
-        // Fetch the thread first to avoid sending a duplicate if the user navigates back.
+        // Prefill, never send: any site can link here with these parameters.
         const isQuickAvailable = params.get('quick') === 'available'
-        if (isQuickAvailable && listingIdFromDetail && !didAutoSend.current) {
-          didAutoSend.current = true
+        if (isQuickAvailable && listingIdFromDetail && !didPrefill.current) {
+          didPrefill.current = true
           const conv = merged.find((c) => c.listingId === listingIdFromDetail)
           if (conv && conv.peerId) {
-            const threadRes = await fetch(
-              `/api/messages?listingId=${conv.listingId}&userId=${currentUserId}&peerId=${conv.peerId}`
-            ).catch(() => null)
-            const existingThread = threadRes?.ok ? await threadRes.json().catch(() => []) : []
-            if (Array.isArray(existingThread) && existingThread.length === 0) {
-              await fetch('/api/messages', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  listingId: conv.listingId,
-                  toUserId: conv.peerId,
-                  body: 'Hi, is this still available?',
-                }),
-              }).catch(() => { /* auto-send is best-effort */ })
-            }
+            setDraft('Hi, is this still available?')
           }
         }
       } catch {
@@ -280,11 +270,16 @@ export default function MessagesPage() {
     setLoadingThread(threadCountRef.current === 0)
     loadThread()
 
-    // Load the thread once, then rely on Supabase Realtime for new messages
-    // instead of polling — appends incoming rows rather than refetching.
+    // Realtime only delivers rows the browser is allowed to SELECT, and the
+    // migrations grant no such policy on messages, so also poll while visible.
+    const poll = setInterval(() => {
+      if (document.visibilityState === 'visible' && !selectedConversation?.isSynthetic) loadThread()
+    }, 15_000)
+
+    // Realtime appends incoming rows instantly where it is permitted.
     // Push notifications (server-side) still cover users not on this screen.
     if (!selectedConversation || selectedConversation.isSynthetic || !isSupabaseClientConfigured()) {
-      return () => { cancelled = true }
+      return () => { cancelled = true; clearInterval(poll) }
     }
 
     const channel = getSupabaseClient()
@@ -306,6 +301,7 @@ export default function MessagesPage() {
 
     return () => {
       cancelled = true
+      clearInterval(poll)
       getSupabaseClient().removeChannel(channel)
     }
   }, [selectedConversation])
@@ -317,6 +313,8 @@ export default function MessagesPage() {
     setShowMeetupPicker(false)
     setCounteringId(null)
   }, [selectedKey])
+
+  const acceptedOffers = thread.filter((m) => m.offerStatus === 'accepted').length
 
   // Load the transaction (if any) behind this conversation — it's what meetup
   // scheduling and completion confirmation act on.
@@ -337,7 +335,8 @@ export default function MessagesPage() {
       }
     }
     loadTransaction()
-  }, [selectedConversation])
+    // An accepted offer (here or by the other side) creates the transaction.
+  }, [selectedConversation, acceptedOffers])
 
   // Auto-scroll thread to bottom when new messages arrive
   useEffect(() => {
@@ -614,7 +613,11 @@ export default function MessagesPage() {
       const res = await fetch(`/api/transactions/${transaction.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'confirm-meetup' }),
+        body: JSON.stringify({
+          action: 'confirm-meetup',
+          meetupZone: transaction.meetupZone,
+          meetupTime: transaction.meetupTime,
+        }),
       })
       if (!res.ok) {
         const payload = await res.json().catch(() => null)
@@ -678,6 +681,25 @@ export default function MessagesPage() {
     setMeetupDate('')
     setMeetupTimeInput('')
     setShowMeetupPicker(true)
+  }
+
+  const handleCancelSale = async () => {
+    if (!transaction || !window.confirm(t('sale.cancelConfirm'))) return
+    try {
+      const res = await fetch(`/api/transactions/${transaction.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'cancel' }),
+      })
+      if (!res.ok) {
+        const payload = await res.json().catch(() => null)
+        showToast(payload?.error || t('sale.cancelFailed'), 'error')
+        return
+      }
+      setTransaction((await res.json()) as Transaction)
+    } catch {
+      showToast(t('sale.cancelFailed'), 'error')
+    }
   }
 
   const handleConfirmCompletion = async () => {
@@ -849,8 +871,8 @@ export default function MessagesPage() {
                   {showReportForm ? (
                     <form onSubmit={handleSubmitReport} className="mt-3 space-y-3 rounded-xl border bg-[var(--m-soft)] p-3" style={{ borderColor: 'var(--m-line)' }}>
                       <div>
-                        <label className="mb-1 block text-sm font-medium" style={{ color: 'var(--m-ink)' }}>Reason</label>
-                        <select
+                        <label htmlFor="msg-field-1" className="mb-1 block text-sm font-medium" style={{ color: 'var(--m-ink)' }}>Reason</label>
+                        <select id="msg-field-1"
                           value={reportReason}
                           onChange={(e) => setReportReason(e.target.value as ReportReason)}
                           className="ui-input"
@@ -863,8 +885,8 @@ export default function MessagesPage() {
                         </select>
                       </div>
                       <div>
-                        <label className="mb-1 block text-sm font-medium" style={{ color: 'var(--m-ink)' }}>Notes (optional)</label>
-                        <textarea
+                        <label htmlFor="msg-field-2" className="mb-1 block text-sm font-medium" style={{ color: 'var(--m-ink)' }}>Notes (optional)</label>
+                        <textarea id="msg-field-2"
                           rows={3}
                           maxLength={500}
                           value={reportNotes}
@@ -1017,9 +1039,14 @@ export default function MessagesPage() {
                 {transaction ? (
                   <div className="mt-3 space-y-2 rounded-xl border p-3" style={{ borderColor: 'var(--m-line)' }}>
                     {transaction.status === 'completed' ? (
-                      <p className="text-xs font-semibold text-[var(--m-green)]">
-                        ✓ Transaction completed{transaction.completedAt ? ` on ${new Date(transaction.completedAt).toLocaleDateString()}` : ''}
-                      </p>
+                      <>
+                        <p className="text-xs font-semibold text-[var(--m-green)]">
+                          ✓ Transaction completed{transaction.completedAt ? ` on ${new Date(transaction.completedAt).toLocaleDateString()}` : ''}
+                        </p>
+                        {transaction.canReview ? <RatingForm key={transaction.id} transactionId={transaction.id} /> : null}
+                      </>
+                    ) : transaction.status === 'cancelled' ? (
+                      <p className="text-xs font-semibold" style={{ color: 'var(--m-muted)' }}>{t('sale.cancelled')}</p>
                     ) : (
                       <>
                         {transaction.meetupZone && transaction.meetupTime ? (
@@ -1089,6 +1116,9 @@ export default function MessagesPage() {
                             </button>
                           </div>
                         ) : null}
+                        <button type="button" onClick={handleCancelSale} className="block text-xs font-semibold text-red-700 underline">
+                          {t('sale.cancel')}
+                        </button>
                       </>
                     )}
                   </div>
@@ -1098,8 +1128,8 @@ export default function MessagesPage() {
                   <form onSubmit={handleProposeMeetup} className="mt-3 space-y-2 rounded-xl border bg-[var(--m-soft)] p-3" style={{ borderColor: 'var(--m-line)' }}>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--m-ink)' }}>Campus</label>
-                        <select
+                        <label htmlFor="msg-field-3" className="mb-1 block text-xs font-medium" style={{ color: 'var(--m-ink)' }}>Campus</label>
+                        <select id="msg-field-3"
                           value={meetupCampus}
                           onChange={(e) => {
                             const campus = e.target.value as CampusLocation
@@ -1114,8 +1144,8 @@ export default function MessagesPage() {
                         </select>
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--m-ink)' }}>Location</label>
-                        <select value={meetupZone} onChange={(e) => setMeetupZone(e.target.value as PickupZone)} className="ui-input">
+                        <label htmlFor="msg-field-4" className="mb-1 block text-xs font-medium" style={{ color: 'var(--m-ink)' }}>Location</label>
+                        <select id="msg-field-4" value={meetupZone} onChange={(e) => setMeetupZone(e.target.value as PickupZone)} className="ui-input">
                           {CAMPUS_ZONE_MAP[meetupCampus].map((zone) => (
                             <option key={zone} value={zone}>{PICKUP_ZONE_LABELS[zone as PickupZone]}</option>
                           ))}
@@ -1124,12 +1154,12 @@ export default function MessagesPage() {
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--m-ink)' }}>Date</label>
-                        <input type="date" value={meetupDate} onChange={(e) => setMeetupDate(e.target.value)} className="ui-input" required />
+                        <label htmlFor="msg-field-5" className="mb-1 block text-xs font-medium" style={{ color: 'var(--m-ink)' }}>Date</label>
+                        <input id="msg-field-5" type="date" value={meetupDate} onChange={(e) => setMeetupDate(e.target.value)} className="ui-input" required />
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--m-ink)' }}>Time</label>
-                        <input type="time" value={meetupTimeInput} onChange={(e) => setMeetupTimeInput(e.target.value)} className="ui-input" required />
+                        <label htmlFor="msg-field-6" className="mb-1 block text-xs font-medium" style={{ color: 'var(--m-ink)' }}>Time</label>
+                        <input id="msg-field-6" type="time" value={meetupTimeInput} onChange={(e) => setMeetupTimeInput(e.target.value)} className="ui-input" required />
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
@@ -1152,6 +1182,7 @@ export default function MessagesPage() {
                   }}
                 >
                   <input
+                    aria-label="Message"
                     value={draft}
                     onChange={(event) => setDraft(event.target.value)}
                     placeholder="Message about availability, meetup, or price..."

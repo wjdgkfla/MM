@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionFromRequest } from '@/lib/auth/session'
 import {
+  blocksIsBlocked,
+  listingsFindById,
   messagesCounterOffer,
   messagesFindById,
   messagesUpdateOfferStatus,
@@ -70,7 +72,7 @@ export async function PATCH(
         return NextResponse.json({ error: 'Only the offer sender can withdraw it' }, { status: 403 })
       }
       const updated = await messagesUpdateOfferStatus(id, 'withdrawn')
-      if (!updated) return NextResponse.json({ error: 'Message not found' }, { status: 404 })
+      if (!updated) return NextResponse.json({ error: 'This offer has already been responded to' }, { status: 409 })
       return NextResponse.json(updated)
     }
 
@@ -79,6 +81,18 @@ export async function PATCH(
     }
     if (isExpired) {
       return NextResponse.json({ error: 'This offer has expired' }, { status: 409 })
+    }
+
+    // Accepting or countering commits to a deal, so apply the same gates as messaging.
+    if (isCounter || offerStatus === 'accepted') {
+      const listing = await listingsFindById(String(msg.listing_id))
+      if (!listing || listing.status === 'sold' || listing.moderationState === 'hidden') {
+        return NextResponse.json({ error: 'This listing is no longer available' }, { status: 409 })
+      }
+      const sender = await usersFindById(msg.from_user_id)
+      if (!sender || sender.accountState === 'suspended' || (await blocksIsBlocked(session.userId, msg.from_user_id))) {
+        return NextResponse.json({ error: 'You cannot respond to this offer' }, { status: 403 })
+      }
     }
 
     if (isCounter) {
@@ -119,7 +133,7 @@ export async function PATCH(
     }
 
     const updated = await messagesUpdateOfferStatus(id, offerStatus)
-    if (!updated) return NextResponse.json({ error: 'Message not found' }, { status: 404 })
+    if (!updated) return NextResponse.json({ error: 'This offer has already been responded to' }, { status: 409 })
 
     return NextResponse.json(updated)
   } catch (err) {

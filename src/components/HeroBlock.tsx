@@ -26,6 +26,8 @@ function RotatingWord() {
   const [animKey, setAnimKey] = useState(0)
 
   useEffect(() => {
+    // The CSS reduced-motion rule can't stop a timer that swaps the word.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const id = setInterval(() => {
       setCurrent(i => {
         setPrev(i)

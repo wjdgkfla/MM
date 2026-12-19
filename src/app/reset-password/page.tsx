@@ -48,18 +48,24 @@ export default function ResetPasswordPage() {
       // closes that gap.
       const { data: currentSession } = await supabase.auth.getSession()
       const accessToken = currentSession?.session?.access_token
+      let sessionsCleared = true
       if (accessToken) {
-        await fetch('/api/auth/invalidate-sessions', {
+        const res = await fetch('/api/auth/invalidate-sessions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ accessToken }),
-        }).catch((err) => console.error('Failed to invalidate old sessions:', err))
+        }).catch(() => null)
+        sessionsCleared = Boolean(res?.ok)
       }
 
       // Sign out all sessions globally — invalidates any attacker sessions too
       await supabase.auth.signOut({ scope: 'global' })
       // Clear our own session cookie via the sign-out API
       await fetch('/api/auth/sign-out', { method: 'POST' })
+      if (!sessionsCleared) {
+        setError(t('reset.sessionsNotCleared'))
+        return
+      }
       window.location.href = '/sign-in?reset=success'
     } catch (err) {
       setError(err instanceof Error ? err.message : t('reset.error'))

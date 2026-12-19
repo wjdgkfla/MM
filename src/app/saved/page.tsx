@@ -9,16 +9,7 @@ import { useAuthSession } from '@/lib/auth/useAuthSession'
 import { AuthRequiredCard } from '@/components/AuthRequiredCard'
 import { useRouter } from 'next/navigation'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
-
-function savedSearchUrl(search: SavedSearch): string {
-  const params = new URLSearchParams()
-  if (search.query) params.set('search', search.query)
-  const category = search.filters?.category
-  if (typeof category === 'string' && category) params.set('category', category)
-  const campusLocation = search.filters?.campusLocation
-  if (typeof campusLocation === 'string' && campusLocation) params.set('campusLocation', campusLocation)
-  return `/?${params.toString()}`
-}
+import { savedSearchUrl } from '@/lib/savedSearchUrl'
 
 export default function SavedPage() {
   const router = useRouter()

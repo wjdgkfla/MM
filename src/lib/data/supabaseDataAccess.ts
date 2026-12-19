@@ -37,13 +37,14 @@ import {
   getDefaultListingExpiry,
   shouldCreatePriceDropNotification,
 } from '@/lib/marketplaceLifecycle'
-import { formatPrice } from '@/lib/types'
+import { Category, formatPrice } from '@/lib/types'
 import { conversationUnreadCount, recoverConversationSummariesFromMessages } from '@/lib/readState'
 import { wilsonScore } from '@/lib/trust'
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
 
-import { randomBytes } from 'crypto'
+import { createHmac, randomBytes } from 'crypto'
+import { isValidEntityId } from '@/lib/validators'
 
 function nanoid(len = 20): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
@@ -115,6 +116,7 @@ function rowToListing(row: Record<string, unknown>): Listing {
     expiresAt,
     lastRefreshedAt,
     isFavorited: false,
+    deletedAt: row.deleted_at ? String(row.deleted_at) : undefined,
     createdAt,
     updatedAt,
   }
@@ -312,6 +314,8 @@ function buildListingsQuery(db: ReturnType<typeof getSupabaseAdmin>, query: List
 // ponytail: ids go into the query string; join on users if suspensions ever reach the hundreds.
 async function suspendedSellerFilter(): Promise<string | null> {
   const { data, error } = await getSupabaseAdmin().from('users').select('id').eq('account_state', 'suspended')
+    // Deleted accounts' listings are already soft-deleted; listing them would grow the URL forever.
+    .not('gmu_email', 'like', 'deleted-%@deleted.invalid')
   if (error) throw new Error(error.message)
   const ids = ((data || []) as { id: string }[]).map((r) => r.id)
   return ids.length ? `(${ids.join(',')})` : null
@@ -328,8 +332,8 @@ export async function listingsFindMany(
   if (suspended) q = q.not('seller_id', 'in', suspended)
   const { data, error } = await q.limit(pageSize)
   if (error) {
-    console.error('listingsFindMany error:', error)
-    return { listings: [], nextCursor: null }
+    // An empty feed with status 200 would hide the failure.
+    throw new Error(error.message)
   }
 
   const rows = (data || []) as Record<string, unknown>[]
@@ -586,6 +590,13 @@ export async function usersFindById(id: string): Promise<User | undefined> {
   return rowToUser(data as Record<string, unknown>)
 }
 
+export async function usersDisplayNames(ids: string[]): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map()
+  const { data } = await getSupabaseAdmin().from('users').select('id, display_name').in('id', ids)
+  const rows = (data || []) as { id: string; display_name: string }[]
+  return new Map(rows.map((row) => [row.id, row.display_name]))
+}
+
 export async function usersFindByEmail(email: string): Promise<User | undefined> {
   const { data, error } = await getSupabaseAdmin()
     .from('users')
@@ -594,6 +605,13 @@ export async function usersFindByEmail(email: string): Promise<User | undefined>
     .single()
   if (error || !data) return undefined
   return rowToUser(data as Record<string, unknown>)
+}
+
+// Keyed, because GMU addresses are guessable enough to reverse a plain hash.
+function emailFingerprint(email: string): string {
+  return createHmac('sha256', process.env.SESSION_SECRET || 'dev-secret-change-me-in-production')
+    .update(email.trim().toLowerCase())
+    .digest('hex')
 }
 
 export async function usersUpsert(input: {
@@ -636,6 +654,25 @@ export async function usersUpsert(input: {
     return rowToUser(existingByEmail as Record<string, unknown>)
   }
 
+  // A returning deleted account gets its old row back, so ratings and blocks against it still apply.
+  const { data: deleted } = await db
+    .from('users').select('id').eq('deleted_email_hash', emailFingerprint(normalized)).limit(1)
+  if (deleted?.length) {
+    const { data, error } = await db
+      .from('users')
+      .update({
+        gmu_email: normalized,
+        display_name: (input.displayName || normalized.split('@')[0]).slice(0, 100),
+        account_state: 'active',
+        deleted_email_hash: null,
+        last_active_at: now,
+      })
+      .eq('id', (deleted[0] as { id: string }).id)
+      .select().single()
+    if (error || !data) throw new Error(error?.message || 'Failed to restore user')
+    return rowToUser(data as Record<string, unknown>)
+  }
+
   // Step 3: Brand-new user — insert
   const { data, error } = await db
     .from('users')
@@ -643,7 +680,8 @@ export async function usersUpsert(input: {
       id: input.supabaseId,
       role,
       account_state: 'active',
-      display_name: input.displayName || normalized.split('@')[0],
+      // The column caps at 100; an oversized name would lock the account out of sign-in.
+      display_name: (input.displayName || normalized.split('@')[0]).slice(0, 100),
       gmu_email: normalized,
       marketing_email_opt_in: Boolean(input.marketingEmailOptIn),
       gmu_email_verified: true,
@@ -666,7 +704,8 @@ export async function usersUpsert(input: {
 // this user fails its version check on the next request — used on password
 // reset so a cookie stolen before the reset can't keep working afterward.
 export async function usersBumpSessionVersion(id: string): Promise<void> {
-  await getSupabaseAdmin().rpc('increment_session_version', { user_id: id })
+  const { error } = await getSupabaseAdmin().rpc('increment_session_version', { user_id: id })
+  if (error) throw new Error(error.message)
 }
 
 export async function usersUpdateRole(id: string, role: UserRole): Promise<User | null> {
@@ -880,6 +919,8 @@ export async function messagesUpdateOfferStatus(
     .from('messages')
     .update({ offer_status: status })
     .eq('id', messageId)
+    // Only a pending offer can change, so a late decline can't overwrite an accept.
+    .eq('offer_status', 'pending')
     .select()
     .single()
   if (error || !data) return null
@@ -1374,6 +1415,19 @@ export async function reportsFindByUserAndListing(userId: string, listingId: str
   return rowToReport(data as Record<string, unknown>)
 }
 
+export async function reportsHasOpenUserReport(reporterId: string, reportedUserId: string): Promise<boolean> {
+  const { data, error } = await getSupabaseAdmin()
+    .from('reports')
+    .select('id')
+    .eq('reported_by_user_id', reporterId)
+    .eq('seller_id', reportedUserId)
+    .is('listing_id', null)
+    .eq('status', 'open')
+    .limit(1)
+  if (error) throw new Error(error.message)
+  return Boolean(data?.length)
+}
+
 export async function reportsCreate(input: CreateReportInput): Promise<Report> {
   const id = nanoid()
   const { data, error } = await getSupabaseAdmin()
@@ -1654,6 +1708,26 @@ export async function transactionsAcceptOffer(
 // The most recent reserved-or-later transaction between this buyer/seller
 // pair on a listing — how the messages thread finds "the" transaction to
 // attach meetup/completion actions to.
+export async function transactionsListForUser(userId: string): Promise<(Transaction & { listingTitle: string; listingCategory: Category })[]> {
+  if (!isValidEntityId(userId)) return []
+  const db = getSupabaseAdmin()
+  const { data, error } = await db
+    .from('transactions')
+    .select('*')
+    .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
+    .order('created_at', { ascending: false })
+    .limit(100)
+  if (error) throw new Error(error.message)
+  const sales = (data || []).map((r: unknown) => rowToTransaction(r as Record<string, unknown>))
+  if (sales.length === 0) return []
+  // Read titles directly: sold or removed listings must still show in your own history.
+  const { data: rows, error: titleError } = await db
+    .from('listings').select('id, title, category').in('id', sales.map((s) => s.listingId))
+  if (titleError) throw new Error(titleError.message)
+  const byId = new Map((rows || []).map((r: { id: string; title: string; category: Category }) => [r.id, r]))
+  return sales.map((s) => ({ ...s, listingTitle: byId.get(s.listingId)?.title || 'Listing', listingCategory: byId.get(s.listingId)?.category || 'other' }))
+}
+
 export async function transactionsFindActiveForListingAndUsers(
   listingId: string,
   userA: string,
@@ -1690,11 +1764,19 @@ export async function transactionsProposeMeetup(
 }
 
 // The other party confirms the proposed meetup — locks in meetup_scheduled.
-export async function transactionsConfirmMeetup(transactionId: string): Promise<Transaction | null> {
+// Matches the zone and time the confirmer saw, so a last-second change is not accepted unseen.
+export async function transactionsConfirmMeetup(
+  transactionId: string,
+  meetupZone: string,
+  meetupTime: string
+): Promise<Transaction | null> {
   const { data, error } = await getSupabaseAdmin()
     .from('transactions')
     .update({ status: 'meetup_scheduled', updated_at: new Date().toISOString() })
     .eq('id', transactionId)
+    .eq('meetup_zone', meetupZone)
+    .eq('meetup_time', meetupTime)
+    .not('status', 'in', '(completed,cancelled)')
     .select()
     .single()
   if (error || !data) return null
@@ -1737,6 +1819,24 @@ export async function transactionsConfirmCompletion(
   return transaction
 }
 
+export async function transactionsCancel(transactionId: string, reason: string): Promise<Transaction> {
+  const { error } = await getSupabaseAdmin().rpc('cancel_transaction', { txn_id: transactionId, reason })
+  if (error) throw new Error(error.message)
+  const transaction = await transactionsFindById(transactionId)
+  if (!transaction) throw new Error('Transaction not found after cancelling')
+  return transaction
+}
+
+// Call when a listing is pulled back from a pending sale, so the old buyer can't still complete it.
+export async function transactionsCancelOpenForListing(listingId: string, reason: string): Promise<Transaction[]> {
+  const open = (await transactionsFindByListingId(listingId)).filter(
+    (t) => t.status !== 'completed' && t.status !== 'cancelled'
+  )
+  const cancelled: Transaction[] = []
+  for (const t of open) cancelled.push(await transactionsCancel(t.id, reason))
+  return cancelled
+}
+
 // ─── Account deletion ──────────────────────────────────────────────────────
 
 // Anonymizes rather than deletes the users row: the other person in a chat or trade
@@ -1750,17 +1850,12 @@ export async function usersDeleteAccount(userId: string): Promise<void> {
 
   const { data: open, error: openError } = await db
     .from('transactions')
-    .select('id, listing_id, buyer_id')
+    .select('id')
     .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
     .not('status', 'in', '(completed,cancelled)')
   check({ error: openError })
-  for (const txn of (open || []) as { id: string; listing_id: string; buyer_id: string }[]) {
-    check(await db.from('transactions').update({ status: 'cancelled', cancelled_at: now, cancellation_reason: 'Account deleted', updated_at: now }).eq('id', txn.id))
-    // Put the item back on sale when it was the buyer who left.
-    if (txn.buyer_id === userId) {
-      check(await db.from('listings').update({ status: 'available', updated_at: now }).eq('id', txn.listing_id).eq('status', 'reserved'))
-    }
-  }
+  // Puts the item back on sale unless someone else's sale is holding it.
+  for (const txn of (open || []) as { id: string }[]) await transactionsCancel(txn.id, 'Account deleted')
 
   check(await db.from('listings').update({ deleted_at: now, deleted_by: userId }).eq('seller_id', userId).is('deleted_at', null))
   for (const table of ['favorites', 'saved_searches', 'price_watches', 'notifications', 'push_subscriptions']) {
@@ -1774,6 +1869,18 @@ export async function usersDeleteAccount(userId: string): Promise<void> {
   const { data: files, error: listError } = await bucket.list(folder, { limit: 1000 })
   check({ error: listError })
   if (files?.length) check(await bucket.remove(files.map((file) => `${folder}/${file.name}`)))
+
+  // Separate from the update below so deletion still works if the column is missing.
+  const { data: leaving } = await db.from('users').select('gmu_email').eq('id', userId).single()
+  if (leaving) {
+    const { error } = await db
+      .from('users')
+      .update({ deleted_email_hash: emailFingerprint(String((leaving as { gmu_email: string }).gmu_email)) })
+      .eq('id', userId)
+    if (error) console.error('usersDeleteAccount: could not remember the email:', error.message)
+  }
+  // Old cookies must stay dead even if this row is restored later.
+  await usersBumpSessionVersion(userId)
 
   // 'suspended' signs the account out everywhere and hides it from other people.
   check(await db.from('users').update({

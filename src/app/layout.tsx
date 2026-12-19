@@ -8,6 +8,7 @@ import { MobileTabBar } from '@/components/MobileTabBar'
 import { ToastContainer } from '@/components/Toast'
 import { LocaleProvider } from '@/lib/i18n/LocaleProvider'
 import { UnreadMessagesProvider } from '@/lib/useUnreadMessages'
+import { T } from '@/lib/i18n/T'
 
 const outfit = Outfit({
   subsets: ['latin'],
@@ -60,9 +61,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       >
         <LocaleProvider>
           <UnreadMessagesProvider>
+            <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold">
+              <T k="a11y.skipToContent" />
+            </a>
             <Header />
             <div className="flex flex-1 flex-col pb-[60px] sm:pb-0">
-              <div className="flex-1">{children}</div>
+              <div id="main" tabIndex={-1} className="flex-1">{children}</div>
               <Footer />
             </div>
             <MobileTabBar />

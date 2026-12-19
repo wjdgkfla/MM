@@ -50,6 +50,7 @@ export type Conversation = {
   lastMessagePreview: string
   lastMessageAt: string
   unreadCount?: number
+  peerName?: string
 }
 
 export type UpdateProfileInput = {
