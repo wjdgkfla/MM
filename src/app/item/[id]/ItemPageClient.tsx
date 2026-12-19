@@ -56,7 +56,7 @@ const statusActionsByCurrentStatus: Record<
 }
 
 export default function ItemPageClient() {
-  const { t } = useLocale()
+  const { t, tr } = useLocale()
   const router = useRouter()
   const params = useParams<{ id: string }>()
   const [listing, setListing] = useState<Listing | null>(null)
@@ -167,10 +167,8 @@ export default function ItemPageClient() {
   if (!listing) {
     return (
       <div className="max-w-narrow mx-auto px-4 py-16 text-center">
-        <p className="text-[var(--m-muted)] text-lg">Listing not found</p>
-        <Link href="/" className="mt-4 inline-block font-medium text-[var(--m-green)]">
-          Back to listings
-        </Link>
+        <p className="text-[var(--m-muted)] text-lg">{tr('Listing not found')}</p>
+        <Link href="/" className="mt-4 inline-block font-medium text-[var(--m-green)]">{tr('Back to listings')}</Link>
       </div>
     )
   }
@@ -184,7 +182,7 @@ export default function ItemPageClient() {
   const sellerStatusActions = statusActionsByCurrentStatus[listing.status]
 
   const handleStatusChange = async (nextStatus: Listing['status']) => {
-    if (listing.status === 'reserved' && nextStatus === 'available' && !window.confirm(t('sale.relistConfirm'))) return
+    if (listing.status === 'reserved' && nextStatus === 'available' && !window.confirm(tr(t('sale.relistConfirm')))) return
     setActionError('')
     setActionBusy(true)
     try {
@@ -208,7 +206,7 @@ export default function ItemPageClient() {
   }
 
   const handleDelete = async () => {
-    const ok = window.confirm('Delete this listing? It will be permanently removed from Mason Market.')
+    const ok = window.confirm(tr('Delete this listing? It will be permanently removed from Mason Market.'))
     if (!ok) return
 
     setActionError('')
@@ -324,31 +322,23 @@ export default function ItemPageClient() {
   }
 
   const primaryCta = isSoldListing && !isOwnListing ? (
-                  <button type="button" disabled className="w-full h-12 rounded-2xl text-white font-bold text-[14px] flex items-center justify-center gap-2 cursor-not-allowed opacity-60" style={{ background: 'var(--m-ink)' }}>
-                    Listing sold
-                  </button>
+                  <button type="button" disabled className="w-full h-12 rounded-2xl text-white font-bold text-[14px] flex items-center justify-center gap-2 cursor-not-allowed opacity-60" style={{ background: 'var(--m-ink)' }}>{tr('Listing sold')}</button>
                 ) : session ? (
                   isOwnListing ? (
-                    <Link href="/messages" className="w-full h-12 rounded-2xl text-white font-bold text-[14px] flex items-center justify-center gap-2 transition-opacity hover:opacity-90" style={{ background: 'var(--m-ink)' }}>
-                      View buyer messages
-                    </Link>
+                    <Link href="/messages" className="w-full h-12 rounded-2xl text-white font-bold text-[14px] flex items-center justify-center gap-2 transition-opacity hover:opacity-90" style={{ background: 'var(--m-ink)' }}>{tr('View buyer messages')}</Link>
                   ) : (
                     <Link href={`/messages?listingId=${listing.id}&quick=available`} className="w-full h-12 rounded-2xl text-white font-bold text-[14px] flex items-center justify-center gap-2 transition-opacity hover:opacity-90" style={{ background: 'var(--m-ink)' }}>
                       {t('item.stillAvailable')}
                     </Link>
                   )
                 ) : (
-                  <Link href={signInRedirect} className="w-full h-12 rounded-2xl text-white font-bold text-[14px] flex items-center justify-center gap-2 transition-opacity hover:opacity-90" style={{ background: 'var(--m-ink)' }}>
-                    Sign in to message
-                  </Link>
+                  <Link href={signInRedirect} className="w-full h-12 rounded-2xl text-white font-bold text-[14px] flex items-center justify-center gap-2 transition-opacity hover:opacity-90" style={{ background: 'var(--m-ink)' }}>{tr('Sign in to message')}</Link>
                 )
 
   return (
     <div className="max-w-content mx-auto px-4 py-8 pb-28 lg:pb-8">
       <Link href="/" className="mb-6 inline-flex items-center gap-1 text-sm text-[var(--m-muted)] hover:text-[var(--m-green)]">
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-        Back to Mason Market
-      </Link>
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>{tr('Back to Mason Market')}</Link>
 
       <div className="grid gap-6 lg:grid-cols-[1.15fr_400px] lg:gap-10">
         <section>
@@ -359,27 +349,27 @@ export default function ItemPageClient() {
               <h1 className="font-display text-display-sm font-black leading-tight" style={{ color: 'var(--m-ink)' }}>
                 {listing.title}
               </h1>
-              {isSublease ? null : <p className="mt-2 text-sm text-[var(--m-muted)]">Condition: {CONDITION_LABELS[listing.condition]}</p>}
+              {isSublease ? null : <p className="mt-2 text-sm text-[var(--m-muted)]">{tr('Condition: ')}{tr(CONDITION_LABELS[listing.condition])}</p>}
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-[var(--m-soft)] px-2 py-1 text-xs text-[var(--m-ink)]">
-                  {CATEGORY_LABELS[listing.category]}
+                  {tr(CATEGORY_LABELS[listing.category])}
                 </span>
                 <StatusBadge status={listing.status} />
               </div>
             </div>
 
             <div className="ui-surface p-5 sm:p-6">
-              <h2 className="text-base font-semibold text-[var(--m-ink)]">Item details</h2>
+              <h2 className="text-base font-semibold text-[var(--m-ink)]">{tr('Item details')}</h2>
               <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[var(--m-ink)]">{listing.description}</p>
               {listing.category === 'textbooks' &&
               (listing.courseCode || listing.professorName || listing.edition || listing.bundleNotes) ? (
                 <div className="mt-4 rounded-xl border bg-[var(--m-soft)] p-3" style={{ borderColor: 'var(--m-line)' }}>
-                  <p className="text-sm font-medium text-[var(--m-ink)]">Course material details</p>
+                  <p className="text-sm font-medium text-[var(--m-ink)]">{tr('Course material details')}</p>
                   <div className="mt-2 space-y-1 text-sm text-[var(--m-ink)]">
-                    {listing.courseCode ? <p>Course: {listing.courseCode}</p> : null}
-                    {listing.professorName ? <p>Professor: {listing.professorName}</p> : null}
-                    {listing.edition ? <p>Edition: {listing.edition}</p> : null}
-                    {listing.bundleNotes ? <p>Bundle notes: {listing.bundleNotes}</p> : null}
+                    {listing.courseCode ? <p>{tr('Course: ')}{listing.courseCode}</p> : null}
+                    {listing.professorName ? <p>{tr('Professor: ')}{listing.professorName}</p> : null}
+                    {listing.edition ? <p>{tr('Edition: ')}{listing.edition}</p> : null}
+                    {listing.bundleNotes ? <p>{tr('Bundle notes: ')}{listing.bundleNotes}</p> : null}
                   </div>
                 </div>
               ) : null}
@@ -395,35 +385,31 @@ export default function ItemPageClient() {
             </div>
 
             <div className="ui-surface p-5 sm:p-6">
-              <h2 className="text-base font-semibold text-[var(--m-ink)]">Trust & safety</h2>
+              <h2 className="text-base font-semibold text-[var(--m-ink)]">{tr('Trust & safety')}</h2>
               {isSublease ? <p className="mt-3 text-sm text-[var(--m-ink)]">{t('sublease.safety')}</p> : null}
               {isSublease ? null : (
               <div className="mt-3 flex flex-wrap gap-2">
                 <span
                   className="inline-flex items-center gap-1.5 rounded-full bg-[var(--m-soft)] px-2.5 py-1 text-xs font-medium text-[var(--m-ink)]"
-                  title="GMU-only marketplace. Only verified university emails can post or message."
+                  title={tr('GMU-only marketplace. Only verified university emails can post or message.')}
                 >
-                  <svg viewBox="0 0 24 24" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                  GMU-only
-                </span>
+                  <svg viewBox="0 0 24 24" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>{tr('GMU-only')}</span>
                 <span
                   className="inline-flex items-center gap-1.5 rounded-full bg-[var(--m-soft)] px-2.5 py-1 text-xs font-medium text-[var(--m-ink)]"
                   title={
                     isCampusMeetupRecommended(listing.pickupZone)
-                      ? 'Campus meetup recommended for first-time exchanges.'
-                      : 'This listing uses off-campus meetup. Choose a busy public location.'
+                      ? tr('Campus meetup recommended for first-time exchanges.')
+                      : tr('This listing uses off-campus meetup. Choose a busy public location.')
                   }
                 >
                   <svg viewBox="0 0 24 24" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                  {isCampusMeetupRecommended(listing.pickupZone) ? 'Meet on campus' : 'Meet in public'}
+                  {isCampusMeetupRecommended(listing.pickupZone) ? tr('Meet on campus') : tr('Meet in public')}
                 </span>
                 <span
                   className="inline-flex items-center gap-1.5 rounded-full bg-[var(--m-soft)] px-2.5 py-1 text-xs font-medium text-[var(--m-ink)]"
-                  title="Check the item before payment and meet in visible public areas."
+                  title={tr('Check the item before payment and meet in visible public areas.')}
                 >
-                  <svg viewBox="0 0 24 24" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                  Check before paying
-                </span>
+                  <svg viewBox="0 0 24 24" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>{tr('Check before paying')}</span>
               </div>
               )}
 
@@ -440,13 +426,13 @@ export default function ItemPageClient() {
                     }}
                     className="text-sm font-medium text-[var(--m-green)] hover:underline"
                   >
-                    {showReportForm ? 'Cancel report' : 'Report this listing'}
+                    {showReportForm ? tr('Cancel report') : tr('Report this listing')}
                   </button>
 
                   {showReportForm ? (
                     <form onSubmit={handleSubmitReport} className="mt-3 space-y-3 rounded-xl border bg-[var(--m-soft)] p-3" style={{ borderColor: 'var(--m-line)' }}>
                       <div>
-                        <label htmlFor="item-field-1" className="mb-1 block text-sm font-medium text-[var(--m-ink)]">Reason</label>
+                        <label htmlFor="item-field-1" className="mb-1 block text-sm font-medium text-[var(--m-ink)]">{tr('Reason')}</label>
                         <select id="item-field-1"
                           value={reportReason}
                           onChange={(e) => setReportReason(e.target.value as ReportReason)}
@@ -454,20 +440,20 @@ export default function ItemPageClient() {
                         >
                           {(Object.keys(REPORT_REASON_LABELS) as ReportReason[]).map((reason) => (
                             <option key={reason} value={reason}>
-                              {REPORT_REASON_LABELS[reason]}
+                              {tr(REPORT_REASON_LABELS[reason])}
                             </option>
                           ))}
                         </select>
                       </div>
 
                       <div>
-                        <label htmlFor="item-field-2" className="mb-1 block text-sm font-medium text-[var(--m-ink)]">Notes (optional)</label>
+                        <label htmlFor="item-field-2" className="mb-1 block text-sm font-medium text-[var(--m-ink)]">{tr('Notes (optional)')}</label>
                         <textarea id="item-field-2"
                           rows={3}
                           maxLength={500}
                           value={reportNotes}
                           onChange={(e) => { setReportNotes(e.target.value); setReportFeedback('') }}
-                          placeholder="Share what looked suspicious or unsafe."
+                          placeholder={tr('Share what looked suspicious or unsafe.')}
                           className="ui-input resize-none"
                         />
                       </div>
@@ -478,19 +464,17 @@ export default function ItemPageClient() {
                           checked={includeSellerInReport}
                           onChange={(e) => setIncludeSellerInReport(e.target.checked)}
                           className="mt-1 h-4 w-4"
-                        />
-                        Also report seller behavior for moderator review.
-                      </label>
+                        />{tr('Also report seller behavior for moderator review.')}</label>
 
                       <button type="submit" disabled={reportSubmitting} className="ui-btn-secondary">
-                        {reportSubmitting ? 'Submitting...' : 'Submit report'}
+                        {reportSubmitting ? tr('Submitting...') : tr('Submit report')}
                       </button>
                     </form>
                   ) : null}
 
                   {reportFeedback ? (
                     <p className={`mt-2 text-xs ${reportFeedback.startsWith('Thanks') ? 'text-[var(--m-green)]' : 'text-red-700'}`}>
-                      {reportFeedback}
+                      {tr(reportFeedback)}
                     </p>
                   ) : null}
                 </div>
@@ -499,10 +483,8 @@ export default function ItemPageClient() {
 
             <div>
               <div className="mb-2 flex items-center justify-between gap-2">
-                <h2 className="text-base font-semibold text-[var(--m-ink)]">Seller profile</h2>
-                <Link href={`/seller/${listing.sellerId}`} className="text-sm font-medium text-[var(--m-green)] hover:underline">
-                  View seller page
-                </Link>
+                <h2 className="text-base font-semibold text-[var(--m-ink)]">{tr('Seller profile')}</h2>
+                <Link href={`/seller/${listing.sellerId}`} className="text-sm font-medium text-[var(--m-green)] hover:underline">{tr('View seller page')}</Link>
               </div>
               <SellerTrustCard seller={seller} sellerListingCount={sellerListingCount} reputation={sellerReputation} />
               <div className="mt-3">
@@ -516,7 +498,7 @@ export default function ItemPageClient() {
 
             {myReview?.eligible && session ? (
               <div>
-                <h2 className="mb-3 text-base font-semibold text-[var(--m-ink)]">Rate your experience</h2>
+                <h2 className="mb-3 text-base font-semibold text-[var(--m-ink)]">{tr('Rate your experience')}</h2>
                 <RatingForm
                   transactionId={myReview.transactionId}
                   onSuccess={() => setMyReview((current) => (current ? { ...current, eligible: false } : current))}
@@ -534,7 +516,7 @@ export default function ItemPageClient() {
               </div>
 
               <p className="font-display font-black text-[52px] leading-none tabular-nums" style={{ color: 'var(--m-ink)' }}>
-                {priceLabel}
+                {tr(priceLabel)}
               </p>
 
               <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -543,15 +525,14 @@ export default function ItemPageClient() {
                     <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
                       <path fill="currentColor" d="M12.1 20.3c-.1 0-.2 0-.3-.1C7 17.4 4 14.8 4 11.5 4 8.8 6 7 8.5 7c1.5 0 2.8.7 3.6 1.8C13 7.7 14.3 7 15.8 7 18.3 7 20.3 8.8 20.3 11.5c0 3.3-3 5.9-7.8 8.7-.2.1-.3.1-.4.1z"/>
                     </svg>
-                    {listing.favoriteCount} {listing.favoriteCount === 1 ? 'person' : 'people'} saved this
-                  </span>
+                    {listing.favoriteCount} {listing.favoriteCount === 1 ? 'person' : 'people'}{tr(' saved this')}</span>
                 ) : null}
                 {(listing.viewCount ?? 0) > 0 ? (
                   <span className="flex items-center gap-1 text-sm text-[var(--m-muted)]">
                     <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
                       <path fill="currentColor" d="M12 5C7 5 2.7 8.1 1 12.5 2.7 16.9 7 20 12 20s9.3-3.1 11-7.5C21.3 8.1 17 5 12 5zm0 12.5c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5-2.2 5-5 5zm0-8a3 3 0 100 6 3 3 0 000-6z"/>
                     </svg>
-                    {listing.viewCount ?? 0} {listing.viewCount === 1 ? 'view' : 'views'}
+                    {tr(`${listing.viewCount ?? 0} ${listing.viewCount === 1 ? 'view' : 'views'}`)}
                   </span>
                 ) : null}
               </div>
@@ -562,14 +543,13 @@ export default function ItemPageClient() {
                   title={`${LOCATION_LABELS[listing.campusLocation]} - ${PICKUP_ZONE_LABELS[listing.pickupZone]}`}
                 >
                   <svg viewBox="0 0 24 24" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 22s7-7.5 7-13a7 7 0 0 0-14 0c0 5.5 7 13 7 13Z"/><circle cx="12" cy="9" r="2.5"/></svg>
-                  {LOCATION_LABELS[listing.campusLocation]} · {PICKUP_ZONE_LABELS[listing.pickupZone]}
+                  {tr(LOCATION_LABELS[listing.campusLocation])} · {tr(PICKUP_ZONE_LABELS[listing.pickupZone])}
                 </span>
                 <span
                   className="inline-flex items-center gap-1.5 rounded-full bg-[var(--m-soft)] px-2.5 py-1 text-xs font-medium text-[var(--m-ink)]"
-                  title={formatPostedDate(listing.createdAt)}
+                  title={tr(formatPostedDate(listing.createdAt))}
                 >
-                  <svg viewBox="0 0 24 24" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-                  Posted {formatRecency(listing.createdAt)}
+                  <svg viewBox="0 0 24 24" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>{tr('Posted ')}{tr(formatRecency(listing.createdAt))}
                 </span>
               </div>
               {listing.pickupNotes ? (
@@ -598,7 +578,7 @@ export default function ItemPageClient() {
                   {listingIsSaved ? `${t('item.save')} ♥` : `${t('item.save')} ♡`}
                 </button>
                 <button type="button" onClick={togglePriceWatch} className="ui-btn-secondary">
-                  {watchingPrice ? 'Watching price' : t('item.watchPrice')}
+                  {watchingPrice ? tr('Watching price') : t('item.watchPrice')}
                 </button>
                 <button
                   type="button"
@@ -617,9 +597,7 @@ export default function ItemPageClient() {
                     }
                   }}
                   className="ui-btn-secondary"
-                >
-                  Share
-                </button>
+                >{tr('Share')}</button>
                 {primaryCta}
               </div>
               {!isSoldListing && !isOwnListing && session ? (
@@ -639,26 +617,24 @@ export default function ItemPageClient() {
 
               <p className="mt-2 text-xs text-[var(--m-muted)]">
                 {isSoldListing && !isOwnListing
-                  ? 'This listing is marked sold and no longer accepts buyer messages.'
-                  : 'Use messages for availability, meetup timing, and price discussion.'}
+                  ? tr('This listing is marked sold and no longer accepts buyer messages.')
+                  : tr('Use messages for availability, meetup timing, and price discussion.')}
               </p>
-              {actionError ? <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</p> : null}
+              {actionError ? <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{tr(actionError)}</p> : null}
             </div>
 
             <div className="rounded-[var(--r-lg)] p-5 text-white relative overflow-hidden" style={{ background: 'var(--m-green)' }}>
-              <p className="font-mono-label text-[10px] uppercase tracking-[0.16em] opacity-80">{isSublease ? 'Location' : 'Pickup zone'}</p>
-              <p className="font-display text-display-xs font-black mt-0.5">{PICKUP_ZONE_LABELS[listing.pickupZone]}</p>
+              <p className="font-mono-label text-[10px] uppercase tracking-[0.16em] opacity-80">{isSublease ? tr('Location') : tr('Pickup zone')}</p>
+              <p className="font-display text-display-xs font-black mt-0.5">{tr(PICKUP_ZONE_LABELS[listing.pickupZone])}</p>
               <p className="text-[12px] opacity-90 mt-1">{listing.pickupNotes}</p>
             </div>
 
             {isOwnListing ? (
               <div className="rounded-[var(--r-lg)] border bg-white p-6" style={{ borderColor: 'var(--m-line)' }}>
-                <h2 className="text-base font-semibold text-[var(--m-ink)]">Seller controls</h2>
-                <p className="mt-1 text-sm text-[var(--m-muted)]">Manage status, edit details, or remove this listing.</p>
+                <h2 className="text-base font-semibold text-[var(--m-ink)]">{tr('Seller controls')}</h2>
+                <p className="mt-1 text-sm text-[var(--m-muted)]">{tr('Manage status, edit details, or remove this listing.')}</p>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <Link href={`/my-listings/${listing.id}/edit`} className="ui-btn-secondary">
-                    Edit listing
-                  </Link>
+                  <Link href={`/my-listings/${listing.id}/edit`} className="ui-btn-secondary">{tr('Edit listing')}</Link>
                   {sellerStatusActions.map((action) => (
                     <button
                       key={action.nextStatus}
@@ -667,7 +643,7 @@ export default function ItemPageClient() {
                       disabled={actionBusy}
                       className="ui-btn-secondary disabled:opacity-60"
                     >
-                      {action.label}
+                      {tr(action.label)}
                     </button>
                   ))}
                   <button
@@ -675,11 +651,9 @@ export default function ItemPageClient() {
                     onClick={handleDelete}
                     disabled={actionBusy}
                     className="rounded-xl border border-red-200 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
-                  >
-                    Delete
-                  </button>
+                  >{tr('Delete')}</button>
                 </div>
-                <p className="mt-3 text-xs text-[var(--m-muted)]">Tip: You can also manage all your listings from the My Listings page.</p>
+                <p className="mt-3 text-xs text-[var(--m-muted)]">{tr('Tip: You can also manage all your listings from the My Listings page.')}</p>
               </div>
             ) : null}
           </div>
@@ -691,7 +665,7 @@ export default function ItemPageClient() {
         className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-40 flex items-center gap-4 border-t bg-white px-4 py-3 sm:bottom-0 lg:hidden"
         style={{ borderColor: 'var(--m-line)' }}
       >
-        <p className="font-display text-2xl font-black tabular-nums" style={{ color: 'var(--m-ink)' }}>{priceLabel}</p>
+        <p className="font-display text-2xl font-black tabular-nums" style={{ color: 'var(--m-ink)' }}>{tr(priceLabel)}</p>
         <div className="flex-1">{primaryCta}</div>
       </div>
 
@@ -700,22 +674,18 @@ export default function ItemPageClient() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
           onClick={() => { setShowOfferModal(false); setOfferFeedback('') }}
         >
-          <div role="dialog" aria-modal="true" aria-label="Make an offer" className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-lg font-bold text-[var(--m-ink)]">Make an offer</h2>
-            <p className="mt-1 text-sm text-[var(--m-muted)]">
-              Listed at{' '}
-              <span className="font-semibold text-[var(--m-green)]">{priceLabel}</span>. Enter your offer below.
-            </p>
+          <div role="dialog" aria-modal="true" aria-label={tr('Make an offer')} className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-lg font-bold text-[var(--m-ink)]">{tr('Make an offer')}</h2>
+            <p className="mt-1 text-sm text-[var(--m-muted)]">{tr('Listed at')}{' '}
+              <span className="font-semibold text-[var(--m-green)]">{tr(priceLabel)}</span>{tr('. Enter your offer below.')}</p>
             <p className="mt-2 flex items-start gap-1.5 text-xs text-[var(--m-muted)]">
-              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
-              Meet on campus in a public spot, and check the item before paying.
-            </p>
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>{tr('Meet on campus in a public spot, and check the item before paying.')}</p>
             <form onSubmit={handleMakeOffer} className="mt-4 space-y-4">
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--m-muted)]">$</span>
                 <input
                   type="number"
-                  aria-label="Your offer in dollars"
+                  aria-label={tr('Your offer in dollars')}
                   min="1"
                   max="100000"
                   step="1"
@@ -726,17 +696,15 @@ export default function ItemPageClient() {
                   ref={offerInputRef}
                 />
               </div>
-              {offerFeedback ? <p className="text-xs text-red-600">{offerFeedback}</p> : null}
+              {offerFeedback ? <p className="text-xs text-red-600">{tr(offerFeedback)}</p> : null}
               <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={() => { setShowOfferModal(false); setOfferFeedback('') }}
                   className="ui-btn-secondary flex-1"
-                >
-                  Cancel
-                </button>
+                >{tr('Cancel')}</button>
                 <button type="submit" disabled={offerSending} className="ui-btn-primary flex-1">
-                  {offerSending ? 'Sending…' : 'Send offer'}
+                  {offerSending ? tr('Sending…') : tr('Send offer')}
                 </button>
               </div>
             </form>

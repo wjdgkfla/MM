@@ -8,7 +8,7 @@ import { sanitizeRedirectPath } from '@/lib/validators'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 
 export default function SignUpPage() {
-  const { t } = useLocale()
+  const { t, tr } = useLocale()
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -183,8 +183,8 @@ export default function SignUpPage() {
               />
             </div>
 
-            {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-            {resendMessage ? <p className="rounded-lg px-3 py-2 text-sm" style={{ background: 'var(--m-soft)', color: 'var(--m-muted)' }}>{resendMessage}</p> : null}
+            {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{tr(error)}</p> : null}
+            {resendMessage ? <p className="rounded-lg px-3 py-2 text-sm" style={{ background: 'var(--m-soft)', color: 'var(--m-muted)' }}>{tr(resendMessage)}</p> : null}
 
             <button type="submit" disabled={verifying} className="ui-btn-primary w-full">
               {verifying ? t('signup.confirming') : t('signup.confirm')}
@@ -218,7 +218,7 @@ export default function SignUpPage() {
               required
               value={displayName}
               onChange={(e) => { setDisplayName(e.target.value); setError('') }}
-              placeholder="Your name"
+              placeholder={tr('Your name')}
               className="ui-input"
             />
           </div>
@@ -243,7 +243,7 @@ export default function SignUpPage() {
               minLength={6}
               value={password}
               onChange={(e) => { setPassword(e.target.value); setError('') }}
-              placeholder="At least 6 characters"
+              placeholder={tr('At least 6 characters')}
               className="ui-input"
             />
           </div>
@@ -258,7 +258,7 @@ export default function SignUpPage() {
             {t('signup.marketing')}
           </label>
 
-          {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+          {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{tr(error)}</p> : null}
 
           <button type="submit" disabled={submitting} className="ui-btn-primary w-full">
             {submitting ? t('signup.submitting') : t('signup.submit')}

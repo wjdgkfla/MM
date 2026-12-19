@@ -1,5 +1,6 @@
 'use client'
 
+import { useLocale } from '@/lib/i18n/LocaleProvider'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
@@ -37,6 +38,7 @@ const CAT_BG: Record<string, string> = {
 }
 
 export function ListingCard({ listing, isSaved = false, onToggleSave }: ListingCardProps) {
+  const { tr } = useLocale()
   const [sellerHovered, setSellerHovered] = useState(false)
   const priceLabel  = formatPrice(listing.price, listing.category)
   const coverImage  = listing.coverImageUrl || listing.imageUrls[0] || FALLBACK_IMAGE
@@ -73,39 +75,31 @@ export function ListingCard({ listing, isSaved = false, onToggleSave }: ListingC
 
           {/* Reserved scrim */}
           {listing.listingKind === 'wanted' && (
-            <div className="absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white" style={{ background: 'var(--m-ink)' }}>
-              Wanted
-            </div>
+            <div className="absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white" style={{ background: 'var(--m-ink)' }}>{tr('Wanted')}</div>
           )}
           {(listing.isStale || listing.isExpired) && (
             <div className="absolute bottom-2 right-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-[var(--m-muted)]">
-              {listing.isExpired ? 'Expired' : 'Refresh soon'}
+              {listing.isExpired ? tr('Expired') : tr('Refresh soon')}
             </div>
           )}
 
           {/* Sold scrim */}
           {isSold && (
             <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'rgba(15,22,17,0.6)' }}>
-              <span className="rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white" style={{ borderColor: 'rgba(255,255,255,0.65)' }}>
-                Sold
-              </span>
+              <span className="rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white" style={{ borderColor: 'rgba(255,255,255,0.65)' }}>{tr('Sold')}</span>
             </div>
           )}
 
           {/* Reserved scrim */}
           {isReserved && (
             <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'rgba(15,22,17,0.52)' }}>
-              <span className="rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white" style={{ borderColor: 'rgba(255,255,255,0.65)' }}>
-                Reserved
-              </span>
+              <span className="rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white" style={{ borderColor: 'rgba(255,255,255,0.65)' }}>{tr('Reserved')}</span>
             </div>
           )}
 
           {/* Free badge */}
           {isFree && !isReserved && listing.listingKind !== 'wanted' && (
-            <div className="absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white" style={{ background: 'var(--m-green)' }}>
-              Free
-            </div>
+            <div className="absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white" style={{ background: 'var(--m-green)' }}>{tr('Free')}</div>
           )}
 
           {/* Multi-photo dot indicators */}
@@ -122,7 +116,7 @@ export function ListingCard({ listing, isSaved = false, onToggleSave }: ListingC
             <button
               type="button"
               onClick={e => { e.stopPropagation(); e.preventDefault(); onToggleSave(listing.id) }}
-              aria-label={isSaved ? 'Unsave listing' : 'Save listing'}
+              aria-label={isSaved ? tr('Unsave listing') : tr('Save listing')}
               aria-pressed={isSaved}
               className="absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-full transition-all duration-200"
               style={{
@@ -151,14 +145,14 @@ export function ListingCard({ listing, isSaved = false, onToggleSave }: ListingC
 
         {/* Price */}
         <p className="font-display mt-1 text-[18px] font-black tabular-nums" style={{ color: 'var(--m-ink)' }}>
-          {priceLabel}
+          {tr(priceLabel)}
         </p>
 
         {/* Zone · recency */}
         <div className="mt-1 flex items-center gap-1 text-[11px]" style={{ color: 'var(--m-muted)' }}>
-          <span className="truncate">{PICKUP_ZONE_LABELS[listing.pickupZone]}</span>
+          <span className="truncate">{tr(PICKUP_ZONE_LABELS[listing.pickupZone])}</span>
           <span>·</span>
-          <span className="shrink-0">{formatRecency(listing.createdAt)}</span>
+          <span className="shrink-0">{tr(formatRecency(listing.createdAt))}</span>
         </div>
       </Link>
 
@@ -187,7 +181,7 @@ export function ListingCard({ listing, isSaved = false, onToggleSave }: ListingC
             className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
             style={{ background: 'var(--m-soft)', color: 'var(--m-muted)' }}
           >
-            {listing.category === 'sublease' ? CATEGORY_LABELS.sublease : CONDITION_LABELS[listing.condition]}
+            {listing.category === 'sublease' ? CATEGORY_LABELS.sublease : tr(CONDITION_LABELS[listing.condition])}
           </span>
         </div>
 
@@ -195,7 +189,7 @@ export function ListingCard({ listing, isSaved = false, onToggleSave }: ListingC
           {/* Verified/trusted badge — surfaced here, not just on the seller's own page */}
           {showTrustBadge && trustBadge && (
             <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${badgeToneByTrust[trustBadge]}`}>
-              {trustBadgeLabel(trustBadge)}
+              {tr(trustBadgeLabel(trustBadge))}
             </span>
           )}
 

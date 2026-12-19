@@ -19,7 +19,7 @@ const EMPTY_REPUTATION: ReputationStats = {
 }
 
 export function SellerTrustCard({ seller, sellerListingCount = 0, reputation = EMPTY_REPUTATION }: SellerTrustCardProps) {
-  const { t } = useLocale()
+  const { t, tr } = useLocale()
   if (!seller) {
     return (
       <section className="rounded-[var(--r-lg)] border border-[var(--m-line)] bg-white p-5 sm:p-6">
@@ -34,10 +34,10 @@ export function SellerTrustCard({ seller, sellerListingCount = 0, reputation = E
         <div>
           <p className="font-semibold text-[var(--m-ink)]">{seller.displayName}</p>
           <p className="text-sm text-[var(--m-muted)]">
-            {seller.gmuEmailVerified ? t('seller.verified') : t('seller.pending')} • {LOCATION_LABELS[seller.homeCampus]}
+            {seller.gmuEmailVerified ? t('seller.verified') : t('seller.pending')} • {tr(LOCATION_LABELS[seller.homeCampus])}
           </p>
-          <p className="mt-1 text-xs text-[var(--m-muted)]">{t('seller.joined')} {formatPostedDate(seller.joinedAt)}</p>
-          <p className="mt-1 text-xs text-[var(--m-muted)]">{t('seller.active')} {formatRecency(seller.lastActiveAt)}</p>
+          <p className="mt-1 text-xs text-[var(--m-muted)]">{t('seller.joined')} {tr(formatPostedDate(seller.joinedAt))}</p>
+          <p className="mt-1 text-xs text-[var(--m-muted)]">{t('seller.active')} {tr(formatRecency(seller.lastActiveAt))}</p>
         </div>
         <span className={`rounded-full px-3 py-1 text-xs font-semibold ${badgeToneByTrust[seller.trustBadge]}`}>
           {t(`trust.${seller.trustBadge}`)}

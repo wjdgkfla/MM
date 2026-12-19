@@ -9,7 +9,7 @@ import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { getPushSubscription, isPushSupported, subscribeToPush, unsubscribeFromPush } from '@/lib/pushSubscription'
 
 export default function SettingsPage() {
-  const { t } = useLocale()
+  const { t, tr } = useLocale()
   const { session, loading } = useAuthSession()
   const [user, setUser] = useState<User | null>(null)
   const [marketingEmailOptIn, setMarketingEmailOptIn] = useState(false)
@@ -86,7 +86,7 @@ export default function SettingsPage() {
 
   const deleteAccount = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (!session || !window.confirm(t('settings.deleteConfirm'))) return
+    if (!session || !window.confirm(tr(t('settings.deleteConfirm')))) return
     setDeleting(true)
     setDeleteError('')
     try {

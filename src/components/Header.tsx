@@ -11,7 +11,7 @@ import { useLocale } from '@/lib/i18n/LocaleProvider'
 
 export function Header() {
   const { session } = useAuthSession()
-  const { locale, setLocale, t } = useLocale()
+  const { locale, setLocale, t, tr } = useLocale()
   usePushNotifications(session?.userId)
   const pathname = usePathname()
   const router = useRouter()
@@ -107,7 +107,7 @@ export function Header() {
         <button
           type="button"
           onClick={() => setMobileSearchOpen((v) => !v)}
-          aria-label="Search"
+          aria-label={tr('Search')}
           className="flex sm:hidden h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-gray-100"
           style={{ color: 'var(--m-muted)' }}
         >
@@ -128,7 +128,7 @@ export function Header() {
                   className="relative flex h-9 items-center rounded-full px-3 text-[13px] font-semibold transition-colors"
                   style={{ color: active ? 'var(--m-ink)' : 'var(--m-muted)' }}
                 >
-                  {item.label}
+                  {tr(item.label)}
                   {item.href === '/messages' && hasUnread && (
                     <span className="ml-1 inline-block h-2 w-2 rounded-full bg-[var(--m-pop)]" />
                   )}
@@ -182,7 +182,7 @@ export function Header() {
                 </button>
                 {accountOpen ? (
                   <>
-                    <button type="button" className="fixed inset-0 z-[45] cursor-default bg-transparent" onClick={() => setAccountOpen(false)} aria-label="Close account menu" />
+                    <button type="button" className="fixed inset-0 z-[45] cursor-default bg-transparent" onClick={() => setAccountOpen(false)} aria-label={tr('Close account menu')} />
                     <div className="absolute right-0 top-12 z-50 w-56 rounded-xl border bg-white p-2 shadow-xl" style={{ borderColor: 'var(--m-line)' }}>
                       <p className="px-3 py-2 text-xs text-[var(--m-muted)]">{session.email}</p>
                       {[
@@ -195,7 +195,7 @@ export function Header() {
                         [t('header.messages'), '/messages'],
                       ].map(([label, href]) => (
                         <Link key={href} href={href} onClick={() => setAccountOpen(false)} className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold hover:bg-[var(--m-soft)]" style={{ color: 'var(--m-ink)' }}>
-                          {label}
+                          {tr(label)}
                           {href === '/messages' && hasUnread ? <span className="h-2 w-2 rounded-full bg-[var(--m-pop)]" /> : null}
                           {href === '/notifications' && unreadNotifications > 0 ? <span className="text-xs text-[var(--m-pop)]">{unreadNotifications}</span> : null}
                         </Link>
@@ -227,11 +227,11 @@ export function Header() {
           <button
             type="button"
             onClick={() => setLocale(locale === 'en' ? 'ko' : 'en')}
-            aria-label="Toggle language"
+            aria-label={tr('Toggle language')}
             className="flex h-9 shrink-0 items-center rounded-full border px-3 text-[12px] font-bold transition-colors hover:bg-[var(--m-soft)]"
             style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)' }}
           >
-            {locale === 'en' ? '한국어' : 'EN'}
+            {locale === 'en' ? '한국어' : tr('EN')}
           </button>
         </div>
       </div>

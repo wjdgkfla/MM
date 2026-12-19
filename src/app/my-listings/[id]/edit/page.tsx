@@ -57,7 +57,7 @@ const EMPTY_FORM: EditFormState = {
 }
 
 export default function EditListingPage() {
-  const { t } = useLocale()
+  const { t, tr } = useLocale()
   const params = useParams<{ id: string }>()
   const router = useRouter()
   const { session, loading: authLoading } = useAuthSession()
@@ -236,7 +236,7 @@ export default function EditListingPage() {
 
   const handleDelete = async () => {
     if (!listing) return
-    const ok = window.confirm('Delete this listing? It will be permanently removed from Mason Market.')
+    const ok = window.confirm(tr('Delete this listing? It will be permanently removed from Mason Market.'))
     if (!ok) return
 
     setDeleting(true)
@@ -257,15 +257,15 @@ export default function EditListingPage() {
   }
 
   if (authLoading) {
-    return <div className="max-w-2xl mx-auto px-6 py-10 text-sm" style={{ color: 'var(--m-muted)' }}>Loading…</div>
+    return <div className="max-w-2xl mx-auto px-6 py-10 text-sm" style={{ color: 'var(--m-muted)' }}>{tr('Loading…')}</div>
   }
 
   if (!session) {
     return (
       <div className="max-w-3xl mx-auto px-6 py-8">
         <AuthRequiredCard
-          title="Sign in to edit listings"
-          description="Only signed-in GMU users can edit their own listings."
+          title={tr('Sign in to edit listings')}
+          description={tr('Only signed-in GMU users can edit their own listings.')}
           redirectTo={`/my-listings/${params?.id || ''}/edit`}
         />
       </div>
@@ -284,10 +284,8 @@ export default function EditListingPage() {
   if (!listing) {
     return (
       <div className="max-w-2xl mx-auto px-6 py-10 text-center">
-        <p style={{ color: 'var(--m-ink)' }}>Listing unavailable for editing.</p>
-        <Link href="/my-listings" className="mt-3 inline-block text-sm font-medium" style={{ color: 'var(--m-green)' }}>
-          Back to My Listings
-        </Link>
+        <p style={{ color: 'var(--m-ink)' }}>{tr('Listing unavailable for editing.')}</p>
+        <Link href="/my-listings" className="mt-3 inline-block text-sm font-medium" style={{ color: 'var(--m-green)' }}>{tr('Back to My Listings')}</Link>
       </div>
     )
   }
@@ -295,15 +293,13 @@ export default function EditListingPage() {
   return (
     <div className="max-w-2xl mx-auto px-6 py-8">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-bold" style={{ color: 'var(--m-ink)' }}>Edit listing</h1>
-        <Link href={`/item/${listing.id}`} className="text-sm font-medium hover:underline" style={{ color: 'var(--m-muted)' }}>
-          Cancel
-        </Link>
+        <h1 className="font-display text-2xl font-bold" style={{ color: 'var(--m-ink)' }}>{tr('Edit listing')}</h1>
+        <Link href={`/item/${listing.id}`} className="text-sm font-medium hover:underline" style={{ color: 'var(--m-muted)' }}>{tr('Cancel')}</Link>
       </div>
 
       <form onSubmit={handleSubmit} className="ui-surface mt-5 space-y-5 p-4 sm:p-6">
         <div>
-          <label className="block text-sm font-medium mb-2">Photos <span className="text-red-500">*</span></label>
+          <label className="block text-sm font-medium mb-2">{tr('Photos ')}<span className="text-red-500">*</span></label>
           <input
             type="file"
             accept="image/*"
@@ -315,14 +311,14 @@ export default function EditListingPage() {
             <div className="mt-3 grid grid-cols-4 gap-2">
               {images.map((img, index) => (
                 <div key={`${img.preview}-${index}`} className="relative aspect-square w-full overflow-hidden rounded-lg border" style={{ borderColor: index === coverIndex ? 'var(--m-green)' : 'var(--m-line)' }}>
-                  <Image src={img.preview} alt={`Preview ${index + 1}`} fill className="object-cover" unoptimized />
+                  <Image src={img.preview} alt={tr(`Preview ${index + 1}`)} fill className="object-cover" unoptimized />
                   <div className="absolute inset-x-1 bottom-1 flex justify-center gap-1">
                     <button type="button" onClick={() => setCoverIndex(index)} className="rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-[var(--m-ink)]">
-                      {index === coverIndex ? 'Cover' : 'Set'}
+                      {index === coverIndex ? tr('Cover') : tr('Set')}
                     </button>
                     <button type="button" onClick={() => movePhoto(index, index - 1)} disabled={index === 0} className="rounded bg-white/90 px-1.5 py-0.5 text-[10px] disabled:opacity-40">&lt;</button>
                     <button type="button" onClick={() => movePhoto(index, index + 1)} disabled={index === images.length - 1} className="rounded bg-white/90 px-1.5 py-0.5 text-[10px] disabled:opacity-40">&gt;</button>
-                    <button type="button" onClick={() => removePhoto(index)} className="rounded bg-white/90 px-1.5 py-0.5 text-[10px] text-red-700">Remove</button>
+                    <button type="button" onClick={() => removePhoto(index)} className="rounded bg-white/90 px-1.5 py-0.5 text-[10px] text-red-700">{tr('Remove')}</button>
                   </div>
                 </div>
               ))}
@@ -331,7 +327,7 @@ export default function EditListingPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-2">Title *</label>
+          <label className="block text-sm font-medium mb-2">{tr('Title *')}</label>
           <input
             type="text"
             required
@@ -355,13 +351,13 @@ export default function EditListingPage() {
                 onClick={() => setForm({ ...form, listingKind: value })}
                 className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold ${form.listingKind === value ? 'bg-[var(--m-ink)] text-white' : 'text-[var(--m-muted)]'}`}
               >
-                {label}
+                {tr(label)}
               </button>
             ))}
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">{form.category === 'sublease' ? 'Monthly rent *' : 'Price *'}</label>
+            <label className="block text-sm font-medium mb-2">{form.category === 'sublease' ? tr('Monthly rent *') : tr('Price *')}</label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--m-muted)]">$</span>
               <input
@@ -377,7 +373,7 @@ export default function EditListingPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">Category *</label>
+            <label className="block text-sm font-medium mb-2">{tr('Category *')}</label>
             <select
               value={form.category}
               onChange={(e) => setForm({ ...form, category: e.target.value as Category })}
@@ -385,14 +381,14 @@ export default function EditListingPage() {
             >
               {(Object.keys(CATEGORY_LABELS) as Category[]).map((cat) => (
                 <option key={cat} value={cat}>
-                  {CATEGORY_LABELS[cat]}
+                  {tr(CATEGORY_LABELS[cat])}
                 </option>
               ))}
             </select>
           </div>
 
           {form.category === 'sublease' ? null : (<div>
-            <label className="block text-sm font-medium mb-2">Condition *</label>
+            <label className="block text-sm font-medium mb-2">{tr('Condition *')}</label>
             <select
               value={form.condition}
               onChange={(e) => setForm({ ...form, condition: e.target.value as Condition })}
@@ -400,7 +396,7 @@ export default function EditListingPage() {
             >
               {(Object.keys(CONDITION_LABELS) as Condition[]).map((cond) => (
                 <option key={cond} value={cond}>
-                  {CONDITION_LABELS[cond]}
+                  {tr(CONDITION_LABELS[cond])}
                 </option>
               ))}
             </select>
@@ -408,7 +404,7 @@ export default function EditListingPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-2">Description *</label>
+          <label className="block text-sm font-medium mb-2">{tr('Description *')}</label>
           {form.category === 'sublease' ? <p className="mb-2 text-sm text-[var(--m-muted)]">{t('sublease.hint')}</p> : null}
           <textarea
             required
@@ -423,10 +419,10 @@ export default function EditListingPage() {
 
         {form.category === 'textbooks' ? (
           <div className="rounded-xl p-3 sm:p-4 bg-[var(--m-soft)]">
-            <p className="text-sm font-medium mb-3">Course material details (optional)</p>
+            <p className="text-sm font-medium mb-3">{tr('Course material details (optional)')}</p>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium mb-2">Course code</label>
+                <label className="block text-sm font-medium mb-2">{tr('Course code')}</label>
                 <input
                   type="text"
                   value={form.courseCode}
@@ -436,7 +432,7 @@ export default function EditListingPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">Professor</label>
+                <label className="block text-sm font-medium mb-2">{tr('Professor')}</label>
                 <input
                   type="text"
                   value={form.professorName}
@@ -446,22 +442,22 @@ export default function EditListingPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">Edition</label>
+                <label className="block text-sm font-medium mb-2">{tr('Edition')}</label>
                 <input
                   type="text"
                   value={form.edition}
                   onChange={(e) => setForm({ ...form, edition: e.target.value })}
-                  placeholder="e.g. 8th edition"
+                  placeholder={tr('e.g. 8th edition')}
                   className="ui-input"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium mb-2">Bundle notes</label>
+                <label className="block text-sm font-medium mb-2">{tr('Bundle notes')}</label>
                 <input
                   type="text"
                   value={form.bundleNotes}
                   onChange={(e) => setForm({ ...form, bundleNotes: e.target.value })}
-                  placeholder="e.g. Includes workbook + formula sheet"
+                  placeholder={tr('e.g. Includes workbook + formula sheet')}
                   className="ui-input"
                 />
               </div>
@@ -471,7 +467,7 @@ export default function EditListingPage() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-medium mb-2">Campus *</label>
+            <label className="block text-sm font-medium mb-2">{tr('Campus *')}</label>
             <select
               value={form.campusLocation}
               onChange={(e) => setForm({ ...form, campusLocation: e.target.value as CampusLocation })}
@@ -479,14 +475,14 @@ export default function EditListingPage() {
             >
               {(Object.keys(LOCATION_LABELS) as CampusLocation[]).map((loc) => (
                 <option key={loc} value={loc}>
-                  {LOCATION_LABELS[loc]}
+                  {tr(LOCATION_LABELS[loc])}
                 </option>
               ))}
             </select>
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">{form.category === 'sublease' ? 'Location *' : 'Pickup zone *'}</label>
+            <label className="block text-sm font-medium mb-2">{form.category === 'sublease' ? tr('Location *') : tr('Pickup zone *')}</label>
             <select
               value={form.pickupZone}
               onChange={(e) => setForm({ ...form, pickupZone: e.target.value as PickupZone })}
@@ -494,7 +490,7 @@ export default function EditListingPage() {
             >
               {(Object.keys(PICKUP_ZONE_LABELS) as PickupZone[]).map((zone) => (
                 <option key={zone} value={zone}>
-                  {PICKUP_ZONE_LABELS[zone]}
+                  {tr(PICKUP_ZONE_LABELS[zone])}
                 </option>
               ))}
             </select>
@@ -502,39 +498,37 @@ export default function EditListingPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-2">{form.category === 'sublease' ? 'Neighborhood *' : 'Pickup notes *'}</label>
+          <label className="block text-sm font-medium mb-2">{form.category === 'sublease' ? tr('Neighborhood *') : tr('Pickup notes *')}</label>
           <textarea
             required
             rows={3}
             maxLength={300}
             value={form.pickupNotes}
             onChange={(e) => setForm({ ...form, pickupNotes: e.target.value })}
-            placeholder={form.category === 'sublease' ? 'Neighborhood or complex, not your unit number' : 'e.g. Johnson Center lobby near the info desk, weekdays after 2pm'}
+            placeholder={form.category === 'sublease' ? tr('Neighborhood or complex, not your unit number') : tr('e.g. Johnson Center lobby near the info desk, weekdays after 2pm')}
             className="ui-input resize-none"
           />
           <p className="mt-1 text-right text-xs" style={{ color: 'var(--m-muted)' }}>{form.pickupNotes.length}/300</p>
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-2">Tags (optional)</label>
+          <label className="block text-sm font-medium mb-2">{tr('Tags (optional)')}</label>
           <input
             type="text"
             value={form.tags}
             onChange={(e) => setForm({ ...form, tags: e.target.value })}
             className="ui-input"
           />
-          <p className="mt-1 text-xs text-[var(--m-muted)]">Comma-separated. Up to 5 tags.</p>
+          <p className="mt-1 text-xs text-[var(--m-muted)]">{tr('Comma-separated. Up to 5 tags.')}</p>
         </div>
 
-        {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+        {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{tr(error)}</p> : null}
 
         <div className="flex gap-3">
           <button type="submit" disabled={submitting} className="ui-btn-primary flex-1">
-            {submitting ? 'Saving changes...' : 'Save changes'}
+            {submitting ? tr('Saving changes...') : tr('Save changes')}
           </button>
-          <a href="/my-listings" className="ui-btn-secondary">
-            Cancel
-          </a>
+          <a href="/my-listings" className="ui-btn-secondary">{tr('Cancel')}</a>
         </div>
         <button
           type="button"
@@ -542,7 +536,7 @@ export default function EditListingPage() {
           onClick={handleDelete}
           className="w-full rounded-xl border border-red-200 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
         >
-          {deleting ? 'Deleting...' : 'Delete listing'}
+          {deleting ? tr('Deleting...') : tr('Delete listing')}
         </button>
       </form>
     </div>

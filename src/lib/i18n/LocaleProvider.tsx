@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
+import { toKorean } from './koPhrases'
 import { Locale, TranslationKey, translations } from './translations'
 
 const STORAGE_KEY = 'mm_locale'
@@ -9,6 +10,8 @@ interface LocaleContextValue {
   locale: Locale
   setLocale: (locale: Locale) => void
   t: (key: TranslationKey, vars?: Record<string, string | number>) => string
+  /** Translates UI text by its English wording (see koPhrases.ts). */
+  tr: (text: string) => string
 }
 
 const LocaleContext = createContext<LocaleContextValue | null>(null)
@@ -27,7 +30,13 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY)
     if (stored === 'en' || stored === 'ko') setLocaleState(stored)
+    // First visit: follow the phone's language, so Korean students land on Korean.
+    else if (navigator.language.toLowerCase().startsWith('ko')) setLocaleState('ko')
   }, [])
+
+  useEffect(() => {
+    document.documentElement.lang = locale
+  }, [locale])
 
   const setLocale = useCallback((next: Locale) => {
     setLocaleState(next)
@@ -39,8 +48,10 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
     return vars ? text.replace(/\{(\w+)\}/g, (match, name) => String(vars[name] ?? match)) : text
   }, [locale])
 
+  const tr = useCallback((text: string) => (locale === 'ko' ? toKorean(text) : text), [locale])
+
   return (
-    <LocaleContext.Provider value={{ locale, setLocale, t }}>
+    <LocaleContext.Provider value={{ locale, setLocale, t, tr }}>
       {children}
     </LocaleContext.Provider>
   )

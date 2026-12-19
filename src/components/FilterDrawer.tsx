@@ -1,5 +1,6 @@
 'use client'
 
+import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { useEffect } from 'react'
 import {
   CAMPUS_LOCATIONS,
@@ -36,6 +37,7 @@ interface FilterDrawerProps {
 }
 
 export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalCount, loading }: FilterDrawerProps) {
+  const { tr } = useLocale()
   // Close on Escape
   useEffect(() => {
     if (!open) return
@@ -74,7 +76,7 @@ export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalC
       {/* Drawer */}
       <div
         role="dialog"
-        aria-label="Filters"
+        aria-label={tr('Filters')}
         // Off-screen when closed, so keep its controls out of the tab order too.
         inert={!open}
         className="fixed bottom-0 right-0 top-0 z-50 flex flex-col border-l bg-white"
@@ -88,8 +90,8 @@ export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalC
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b px-5 py-4" style={{ borderColor: 'var(--m-line)' }}>
-          <h2 className="text-[16px] font-bold" style={{ color: 'var(--m-ink)' }}>Filters</h2>
-          <button onClick={onClose} aria-label="Close filters" className="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-[var(--m-soft)]" style={{ color: 'var(--m-muted)', background: 'transparent', border: 'none', cursor: 'pointer' }}>
+          <h2 className="text-[16px] font-bold" style={{ color: 'var(--m-ink)' }}>{tr('Filters')}</h2>
+          <button onClick={onClose} aria-label={tr('Close filters')} className="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-[var(--m-soft)]" style={{ color: 'var(--m-muted)', background: 'transparent', border: 'none', cursor: 'pointer' }}>
             <svg viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
           </button>
         </div>
@@ -99,7 +101,7 @@ export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalC
 
           {/* Listing kind */}
           <section>
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--m-muted)' }}>Listing type</p>
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--m-muted)' }}>{tr('Listing type')}</p>
             <div className="flex flex-wrap gap-2">
               {([['sell', 'For sale'], ['wanted', 'Wanted']] as const).map(([kind, label]) => {
                 const on = filters.listingKind === kind
@@ -107,7 +109,7 @@ export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalC
                   <button key={kind} onClick={() => onChange({ listingKind: on ? '' : kind })}
                     className="inline-flex h-9 items-center rounded-full border px-3.5 text-[13px] font-semibold transition-all"
                     style={{ background: on ? 'var(--m-ink)' : 'white', color: on ? 'white' : 'var(--m-ink)', borderColor: on ? 'var(--m-ink)' : 'var(--m-line)', cursor: 'pointer' }}>
-                    {label}
+                    {tr(label)}
                   </button>
                 )
               })}
@@ -116,7 +118,7 @@ export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalC
 
           {/* Condition */}
           <section>
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--m-muted)' }}>Condition</p>
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--m-muted)' }}>{tr('Condition')}</p>
             <div className="flex flex-wrap gap-2">
               {CONDITIONS.map(c => {
                 const on = filters.condition === c
@@ -124,7 +126,7 @@ export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalC
                   <button key={c} onClick={() => onChange({ condition: on ? '' : c })}
                     className="inline-flex h-9 items-center rounded-full border px-3.5 text-[13px] font-semibold transition-all"
                     style={{ background: on ? 'var(--m-ink)' : 'white', color: on ? 'white' : 'var(--m-ink)', borderColor: on ? 'var(--m-ink)' : 'var(--m-line)', cursor: 'pointer' }}>
-                    {CONDITION_LABELS[c]}
+                    {tr(CONDITION_LABELS[c])}
                   </button>
                 )
               })}
@@ -133,7 +135,7 @@ export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalC
 
           {/* Status */}
           <section>
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--m-muted)' }}>Status</p>
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--m-muted)' }}>{tr('Status')}</p>
             <div className="flex flex-wrap gap-2">
               {(['available', 'reserved'] as const).map(s => {
                 const on = filters.status === s
@@ -141,7 +143,7 @@ export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalC
                   <button key={s} onClick={() => onChange({ status: on ? '' : s })}
                     className="inline-flex h-9 items-center rounded-full border px-3.5 text-[13px] font-semibold transition-all"
                     style={{ background: on ? 'var(--m-ink)' : 'white', color: on ? 'white' : 'var(--m-ink)', borderColor: on ? 'var(--m-ink)' : 'var(--m-line)', cursor: 'pointer' }}>
-                    {s === 'available' ? 'Available' : 'Reserved'}
+                    {s === 'available' ? tr('Available') : tr('Reserved')}
                   </button>
                 )
               })}
@@ -150,7 +152,7 @@ export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalC
 
           {/* Campus */}
           <section>
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--m-muted)' }}>Campus</p>
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--m-muted)' }}>{tr('Campus')}</p>
             <div className="flex flex-wrap gap-2">
               {CAMPUS_LOCATIONS.map(loc => {
                 const on = filters.campusLocation === loc
@@ -158,7 +160,7 @@ export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalC
                   <button key={loc} onClick={() => onChange({ campusLocation: on ? '' : loc, pickupZone: '' })}
                     className="inline-flex h-9 items-center rounded-full border px-3.5 text-[13px] font-semibold transition-all"
                     style={{ background: on ? 'var(--m-ink)' : 'white', color: on ? 'white' : 'var(--m-ink)', borderColor: on ? 'var(--m-ink)' : 'var(--m-line)', cursor: 'pointer' }}>
-                    {LOCATION_LABELS[loc]}
+                    {tr(LOCATION_LABELS[loc])}
                   </button>
                 )
               })}
@@ -168,7 +170,7 @@ export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalC
           {/* Pickup zone */}
           {filters.campusLocation && (
             <section>
-              <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--m-muted)' }}>Pickup zone</p>
+              <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--m-muted)' }}>{tr('Pickup zone')}</p>
               <div className="flex flex-wrap gap-2">
                 {PICKUP_ZONES.map(z => {
                   const on = filters.pickupZone === z
@@ -176,7 +178,7 @@ export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalC
                     <button key={z} onClick={() => onChange({ pickupZone: on ? '' : z })}
                       className="inline-flex h-9 items-center rounded-full border px-3.5 text-[13px] font-semibold transition-all"
                       style={{ background: on ? 'var(--m-ink)' : 'white', color: on ? 'white' : 'var(--m-ink)', borderColor: on ? 'var(--m-ink)' : 'var(--m-line)', cursor: 'pointer' }}>
-                      {PICKUP_ZONE_LABELS[z]}
+                      {tr(PICKUP_ZONE_LABELS[z])}
                     </button>
                   )
                 })}
@@ -186,32 +188,30 @@ export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalC
 
           {/* Price range */}
           <section>
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--m-muted)' }}>Price range</p>
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--m-muted)' }}>{tr('Price range')}</p>
             <div className="flex items-center gap-2">
-              <input type="number" placeholder="Min $" aria-label="Minimum price" value={filters.minPrice}
+              <input type="number" placeholder={tr('Min $')} aria-label={tr('Minimum price')} value={filters.minPrice}
                 onChange={e => onChange({ minPrice: e.target.value })}
                 className="h-11 w-full rounded-2xl border bg-white px-3 text-[13px] outline-none"
                 style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)' }}/>
               <span style={{ color: 'var(--m-muted)' }}>—</span>
-              <input type="number" placeholder="Max $" aria-label="Maximum price" value={filters.maxPrice}
+              <input type="number" placeholder={tr('Max $')} aria-label={tr('Maximum price')} value={filters.maxPrice}
                 onChange={e => onChange({ maxPrice: e.target.value })}
                 className="h-11 w-full rounded-2xl border bg-white px-3 text-[13px] outline-none"
                 style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)' }}/>
             </div>
             <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-[13px] font-medium" style={{ color: 'var(--m-ink)' }}>
               <input type="checkbox" checked={filters.freeOnly} onChange={e => onChange({ freeOnly: e.target.checked })}
-                className="h-4 w-4" style={{ accentColor: 'var(--m-green)' }}/>
-              Free items only
-            </label>
+                className="h-4 w-4" style={{ accentColor: 'var(--m-green)' }}/>{tr('Free items only')}</label>
           </section>
 
           {/* Course code */}
           <section>
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--m-muted)' }}>Course code</p>
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--m-muted)' }}>{tr('Course code')}</p>
             <input
               type="text"
               placeholder="e.g. MATH 113, CS 310"
-              aria-label="Course code"
+              aria-label={tr('Course code')}
               value={filters.courseTag}
               onChange={e => onChange({ courseTag: e.target.value })}
               className="h-11 w-full rounded-2xl border bg-white px-4 text-[13px] outline-none"
@@ -224,13 +224,12 @@ export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalC
         <div className="flex items-center gap-3 border-t px-5 py-4" style={{ borderColor: 'var(--m-line)' }}>
           <button onClick={onReset}
             className="h-11 flex-1 rounded-2xl border text-[13px] font-semibold transition-colors hover:bg-[var(--m-soft)]"
-            style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)', background: 'white', cursor: 'pointer' }}>
-            Reset{activeCount > 0 ? ` (${activeCount})` : ''}
+            style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)', background: 'white', cursor: 'pointer' }}>{tr('Reset')}{activeCount > 0 ? ` (${activeCount})` : ''}
           </button>
           <button onClick={onClose}
             className="h-11 flex-[2] rounded-2xl text-[13px] font-bold text-white transition-opacity hover:opacity-90"
             style={{ background: 'var(--m-green)', border: 'none', cursor: 'pointer' }}>
-            {loading ? 'Loading…' : `Show ${totalCount} listing${totalCount !== 1 ? 's' : ''}`}
+            {loading ? tr('Loading…') : tr(`Show ${totalCount} listing${totalCount !== 1 ? 's' : ''}`)}
           </button>
         </div>
       </div>

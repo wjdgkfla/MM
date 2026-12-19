@@ -1,3 +1,6 @@
+'use client'
+
+import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { Listing } from '@/lib/types'
 import { formatRecency } from '@/lib/time'
 import { listingTrustCues } from '@/lib/trust'
@@ -8,6 +11,7 @@ type TrustCuesProps = {
 }
 
 export function TrustCues({ listing, compact = false }: TrustCuesProps) {
+  const { tr } = useLocale()
   const cues = listingTrustCues(listing)
 
   const items = [
@@ -22,7 +26,7 @@ export function TrustCues({ listing, compact = false }: TrustCuesProps) {
     <div className={`flex flex-wrap gap-2 ${compact ? 'text-[11px]' : 'text-xs'}`}>
       {items.map((item) => (
         <span key={item} className="rounded-full bg-[var(--m-soft)] px-2.5 py-1 text-[var(--m-muted)]">
-          {item}
+          {tr(item)}
         </span>
       ))}
     </div>

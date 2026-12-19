@@ -10,7 +10,7 @@ import { Category, formatPrice, Transaction } from '@/lib/types'
 type Sale = Transaction & { listingTitle: string; listingCategory: Category }
 
 export default function HistoryPage() {
-  const { t } = useLocale()
+  const { t, tr } = useLocale()
   const { session, loading } = useAuthSession()
   const [sales, setSales] = useState<Sale[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -51,7 +51,7 @@ export default function HistoryPage() {
               {sale.listingTitle}
             </Link>
             <span className="shrink-0 text-right text-sm text-[var(--m-muted)]">
-              {t(sale.buyerId === session.userId ? 'history.bought' : 'history.sold')} · {formatPrice(sale.agreedPrice ?? sale.askingPrice, sale.listingCategory)}
+              {t(sale.buyerId === session.userId ? 'history.bought' : 'history.sold')} · {tr(formatPrice(sale.agreedPrice ?? sale.askingPrice, sale.listingCategory))}
               <br />
               {t(sale.status === 'completed' ? 'history.completed' : sale.status === 'cancelled' ? 'history.cancelled' : 'history.open')}
               {' · '}

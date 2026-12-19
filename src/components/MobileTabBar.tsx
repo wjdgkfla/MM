@@ -15,7 +15,7 @@ function TabIcon({ d, filled }: { d: string; filled?: boolean }) {
 
 export function MobileTabBar() {
   const pathname = usePathname()
-  const { t } = useLocale()
+  const { t, tr } = useLocale()
   const hasUnread = useUnreadMessages()
 
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href))
@@ -45,7 +45,7 @@ export function MobileTabBar() {
             style={{ color: active ? 'var(--m-ink)' : 'var(--m-muted)' }}
           >
             <TabIcon d={tab.icon} filled={tab.href === '/saved' && active} />
-            <span className="text-[10px] font-semibold">{tab.label}</span>
+            <span className="text-[10px] font-semibold">{tr(tab.label)}</span>
           </Link>
         )
       })}
@@ -77,7 +77,7 @@ export function MobileTabBar() {
                 <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[var(--m-pop)] ring-2 ring-white" />
               )}
             </span>
-            <span className="text-[10px] font-semibold">{tab.label}</span>
+            <span className="text-[10px] font-semibold">{tr(tab.label)}</span>
           </Link>
         )
       })}

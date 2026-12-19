@@ -25,7 +25,7 @@ const statusActionsByCurrentStatus: Record<
 }
 
 export default function MyListingsPage() {
-  const { t } = useLocale()
+  const { t, tr } = useLocale()
   const { session, loading: authLoading } = useAuthSession()
   const [listings, setListings] = useState<Listing[]>([])
   const [loading, setLoading] = useState(true)
@@ -77,7 +77,7 @@ export default function MyListingsPage() {
 
   const updateStatus = async (id: string, nextStatus: ListingStatusAction) => {
     const current = listings.find((item) => item.id === id)
-    if (current?.status === 'reserved' && nextStatus === 'available' && !window.confirm(t('sale.relistConfirm'))) return
+    if (current?.status === 'reserved' && nextStatus === 'available' && !window.confirm(tr(t('sale.relistConfirm')))) return
     setBusyId(id)
     try {
       const res = await fetch(`/api/listings/${id}`, {
@@ -100,7 +100,7 @@ export default function MyListingsPage() {
   }
 
   const archiveListing = async (id: string) => {
-    const ok = window.confirm('Delete this listing? It will be permanently removed from Mason Market.')
+    const ok = window.confirm(tr('Delete this listing? It will be permanently removed from Mason Market.'))
     if (!ok) return
 
     setBusyId(id)
@@ -139,15 +139,15 @@ export default function MyListingsPage() {
   }
 
   if (authLoading) {
-    return <div className="max-w-wide mx-auto px-6 py-10 text-sm" style={{ color: 'var(--m-muted)' }}>Loading…</div>
+    return <div className="max-w-wide mx-auto px-6 py-10 text-sm" style={{ color: 'var(--m-muted)' }}>{tr('Loading…')}</div>
   }
 
   if (!session) {
     return (
       <div className="max-w-narrow mx-auto px-6 py-8">
         <AuthRequiredCard
-          title="Sign in to manage your listings"
-          description="Listing management is available for signed-in GMU users."
+          title={tr('Sign in to manage your listings')}
+          description={tr('Listing management is available for signed-in GMU users.')}
           redirectTo="/my-listings"
         />
       </div>
@@ -159,7 +159,7 @@ export default function MyListingsPage() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-display-lg font-black" style={{ color: 'var(--m-ink)' }}>{t('header.myPosts')}</h1>
-          <p className="mt-1 text-sm" style={{ color: 'var(--m-muted)' }}>{totals.all} total listings</p>
+          <p className="mt-1 text-sm" style={{ color: 'var(--m-muted)' }}>{totals.all}{tr(' total listings')}</p>
         </div>
         <Link href="/sell" className="ui-btn-primary">
           {t('sell.postNew')}
@@ -179,13 +179,13 @@ export default function MyListingsPage() {
                 color: statusFilter === tab.key ? 'white' : 'var(--m-ink)',
               }}
             >
-              {tab.label} ({tab.count})
+              {tr(tab.label)} ({tab.count})
             </button>
           ))}
         </div>
       ) : null}
 
-      {error ? <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{tr(error)}</p> : null}
 
       {loading ? (
         <div className="mt-6 space-y-3">
@@ -198,17 +198,13 @@ export default function MyListingsPage() {
           <svg viewBox="0 0 24 24" className="mx-auto h-9 w-9 mb-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" style={{ color: 'var(--m-pop)' }}>
             <path d="M12 5v14M5 12h14" />
           </svg>
-          <p className="font-display text-display-xs font-black" style={{ color: 'var(--m-ink)' }}>You have no listings yet</p>
-          <p className="mt-1 text-[13px]" style={{ color: 'var(--m-muted)' }}>Post something to start selling on campus.</p>
-          <Link href="/sell" className="mt-5 inline-flex h-11 items-center rounded-full px-6 text-[13px] font-bold text-white" style={{ background: 'var(--m-pop)' }}>
-            Create your first listing
-          </Link>
+          <p className="font-display text-display-xs font-black" style={{ color: 'var(--m-ink)' }}>{tr('You have no listings yet')}</p>
+          <p className="mt-1 text-[13px]" style={{ color: 'var(--m-muted)' }}>{tr('Post something to start selling on campus.')}</p>
+          <Link href="/sell" className="mt-5 inline-flex h-11 items-center rounded-full px-6 text-[13px] font-bold text-white" style={{ background: 'var(--m-pop)' }}>{tr('Create your first listing')}</Link>
         </div>
       ) : visibleListings.length === 0 ? (
         <div className="mt-12 rounded-[var(--r-lg)] border p-10 text-center max-w-[480px] mx-auto" style={{ borderColor: 'var(--m-line)' }}>
-          <p className="text-sm" style={{ color: 'var(--m-muted)' }}>
-            No {statusFilter} listings right now.
-          </p>
+          <p className="text-sm" style={{ color: 'var(--m-muted)' }}>{tr('No ')}{statusFilter}{tr(' listings right now.')}</p>
         </div>
       ) : (
         <div className="mt-6 space-y-3">
@@ -224,22 +220,20 @@ export default function MyListingsPage() {
                       {listing.title}
                     </Link>
                     <p className="mt-1 text-sm" style={{ color: 'var(--m-muted)' }}>
-                      {formatPrice(listing.price, listing.category)} • {listing.campusLocation} • Updated{' '}
-                      {formatRecency(listing.updatedAt)}
+                      {tr(formatPrice(listing.price, listing.category))} • {listing.campusLocation}{tr(' • Updated')}{' '}
+                      {tr(formatRecency(listing.updatedAt))}
                     </p>
                   </div>
                   <StatusBadge status={listing.status} />
                   {(listing.isStale || listing.isExpired) ? (
                     <span className="rounded-full bg-[var(--m-soft)] px-3 py-1 text-xs font-semibold text-[var(--m-muted)]">
-                      {listing.isExpired ? 'Expired' : 'Refresh soon'}
+                      {listing.isExpired ? tr('Expired') : tr('Refresh soon')}
                     </span>
                   ) : null}
                 </div>
 
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <Link href={`/my-listings/${listing.id}/edit`} className="ui-btn-secondary">
-                    Edit
-                  </Link>
+                  <Link href={`/my-listings/${listing.id}/edit`} className="ui-btn-secondary">{tr('Edit')}</Link>
                   {actions.map((action) => (
                     <button
                       key={action.nextStatus}
@@ -248,7 +242,7 @@ export default function MyListingsPage() {
                       onClick={() => updateStatus(listing.id, action.nextStatus)}
                       className="ui-btn-secondary disabled:opacity-60"
                     >
-                      {action.label}
+                      {tr(action.label)}
                     </button>
                   ))}
                   <button
@@ -256,20 +250,16 @@ export default function MyListingsPage() {
                     disabled={isBusy}
                     onClick={() => refreshListing(listing.id)}
                     className="ui-btn-secondary disabled:opacity-60"
-                  >
-                    Refresh
-                  </button>
+                  >{tr('Refresh')}</button>
                   <button
                     type="button"
                     disabled={isBusy}
                     onClick={() => archiveListing(listing.id)}
                     className="rounded-xl border border-red-200 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
-                  >
-                    Delete
-                  </button>
+                  >{tr('Delete')}</button>
                 </div>
 
-                <p className="mt-2 text-xs" style={{ color: 'var(--m-muted)' }}>Current status: {STATUS_LABELS[listing.status]}</p>
+                <p className="mt-2 text-xs" style={{ color: 'var(--m-muted)' }}>{tr('Current status: ')}{tr(STATUS_LABELS[listing.status])}</p>
               </div>
             )
           })}

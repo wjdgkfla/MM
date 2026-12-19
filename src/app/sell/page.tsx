@@ -32,7 +32,7 @@ const DRAFT_KEY = 'mm_sell_draft'
 
 export default function SellPage() {
   const router = useRouter()
-  const { t, locale } = useLocale()
+  const { t, locale, tr } = useLocale()
   const { session, loading: authLoading } = useAuthSession()
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
@@ -225,15 +225,15 @@ export default function SellPage() {
   }
 
   if (authLoading) {
-    return <div className="max-w-narrow mx-auto px-4 py-10 text-sm" style={{ color: 'var(--m-muted)' }}>Loading…</div>
+    return <div className="max-w-narrow mx-auto px-4 py-10 text-sm" style={{ color: 'var(--m-muted)' }}>{tr('Loading…')}</div>
   }
 
   if (!session) {
     return (
       <div className="max-w-narrow mx-auto px-4 py-8">
         <AuthRequiredCard
-          title="Sign in to post listings"
-          description="Posting is restricted to signed-in GMU users."
+          title={tr('Sign in to post listings')}
+          description={tr('Posting is restricted to signed-in GMU users.')}
           redirectTo="/sell"
         />
       </div>
@@ -245,26 +245,21 @@ export default function SellPage() {
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_380px]">
         <div className="max-w-narrow">
           <h1 className="font-display text-display-lg font-black leading-[0.98] mt-2" style={{ color: 'var(--m-ink)' }}>
-            {locale === 'en' ? <>Post something<br />worth keeping.</> : t('sell.title')}
+            {locale === 'en' ? <>{tr('Post something')}<br />{tr('worth keeping.')}</> : t('sell.title')}
           </h1>
           <p className="text-[14px] mt-2 max-w-[420px]" style={{ color: 'var(--m-muted)' }}>
             {t('sell.subtitle')}
           </p>
 
-          <div className="mt-6 mb-6 rounded-xl border bg-[var(--m-soft)] px-4 py-3 text-sm" style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)' }}>
-            Signed in as <span className="font-medium">{session.displayName}</span> ({session.email}) with the{' '}
-            <span className="font-medium">{session.role}</span> role.
-          </div>
+          <div className="mt-6 mb-6 rounded-xl border bg-[var(--m-soft)] px-4 py-3 text-sm" style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)' }}>{tr('Signed in as ')}<span className="font-medium">{session.displayName}</span> ({session.email}{tr(') with the')}{' '}
+            <span className="font-medium">{session.role}</span>{tr(' role.')}</div>
 
           {showDraftBanner && draftPreview && (
             <div className="mb-4 flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm" style={{ borderColor: 'var(--m-gold)', background: 'var(--m-gold-soft)' }}>
               <div>
-                <p style={{ color: 'var(--m-ink)' }}>
-                  Unsaved draft from {formatRecency(draftPreview.savedAt)}: <span className="font-medium">&ldquo;{draftPreview.title}&rdquo;</span>
+                <p style={{ color: 'var(--m-ink)' }}>{tr('Unsaved draft from ')}{tr(formatRecency(draftPreview.savedAt))}: <span className="font-medium">&ldquo;{draftPreview.title}&rdquo;</span>
                 </p>
-                <p className="mt-0.5 text-xs" style={{ color: 'var(--m-gold-text)' }}>
-                  Restoring will overwrite anything you&apos;ve typed on this page so far.
-                </p>
+                <p className="mt-0.5 text-xs" style={{ color: 'var(--m-gold-text)' }}>{tr('Restoring will overwrite anything you\'ve typed on this page so far.')}</p>
               </div>
               <div className="flex shrink-0 gap-2">
                 <button
@@ -282,9 +277,7 @@ export default function SellPage() {
                     } catch {}
                     setShowDraftBanner(false)
                   }}
-                >
-                  Restore
-                </button>
+                >{tr('Restore')}</button>
                 <button
                   type="button"
                   className="font-semibold text-[var(--m-muted)] hover:underline"
@@ -292,9 +285,7 @@ export default function SellPage() {
                     localStorage.removeItem(DRAFT_KEY)
                     setShowDraftBanner(false)
                   }}
-                >
-                  Discard
-                </button>
+                >{tr('Discard')}</button>
               </div>
             </div>
           )}
@@ -306,7 +297,7 @@ export default function SellPage() {
                 <span className="grid h-6 w-6 place-items-center rounded-full font-mono-label text-[10px] font-bold text-white" style={{ background: 'var(--m-ink)' }}>
                   1
                 </span>
-                <p className="font-display text-display-xs font-black">What are you posting?</p>
+                <p className="font-display text-display-xs font-black">{tr('What are you posting?')}</p>
               </div>
               <div className="flex rounded-xl border bg-[var(--m-soft)] p-1" style={{ borderColor: 'var(--m-line)' }}>
                 {([
@@ -320,7 +311,7 @@ export default function SellPage() {
                     className={`flex-1 rounded-lg px-4 py-3 text-left transition-colors ${form.listingKind === value ? 'bg-white shadow-sm' : ''}`}
                     style={{ border: 'none', cursor: 'pointer' }}
                   >
-                    <p className={`text-sm font-bold ${form.listingKind === value ? 'text-[var(--m-ink)]' : 'text-[var(--m-muted)]'}`}>{label}</p>
+                    <p className={`text-sm font-bold ${form.listingKind === value ? 'text-[var(--m-ink)]' : 'text-[var(--m-muted)]'}`}>{tr(label)}</p>
                     <p className="text-xs mt-0.5" style={{ color: 'var(--m-muted)' }}>{hint}</p>
                   </button>
                 ))}
@@ -336,11 +327,10 @@ export default function SellPage() {
                 >
                   2
                 </span>
-                <p className="font-display text-display-xs font-black">Photos</p>
+                <p className="font-display text-display-xs font-black">{tr('Photos')}</p>
               </div>
               <div>
-                <label htmlFor="sell-field-1" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>
-                  Photos {form.listingKind === 'sell' ? <span className="text-red-500">*</span> : <span style={{ color: 'var(--m-muted)' }}>(optional for Wanted)</span>}
+                <label htmlFor="sell-field-1" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{tr('Photos ')}{form.listingKind === 'sell' ? <span className="text-red-500">*</span> : <span style={{ color: 'var(--m-muted)' }}>{tr('(optional for Wanted)')}</span>}
                 </label>
                 <input id="sell-field-1"
                   type="file"
@@ -351,20 +341,19 @@ export default function SellPage() {
                   style={{ color: 'var(--m-muted)' }}
                 />
                 <p className="mt-1 text-xs" style={{ color: 'var(--m-muted)' }}>
-                  {form.listingKind === 'sell' ? 'At least 1 photo required.' : 'Optional for Wanted posts.'} Up to 4 images.
-                </p>
+                  {form.listingKind === 'sell' ? tr('At least 1 photo required.') : tr('Optional for Wanted posts.')}{tr(' Up to 4 images.')}</p>
                 {imagePreviews.length > 0 ? (
                   <div className="mt-3 grid grid-cols-4 gap-2">
                     {imagePreviews.map((src, index) => (
                       <div key={`${src}-${index}`} className="relative aspect-square w-full overflow-hidden rounded-lg border" style={{ borderColor: index === coverIndex ? 'var(--m-green)' : 'var(--m-line)' }}>
-                        <Image src={src} alt={`Preview ${index + 1}`} fill className="object-cover" unoptimized />
+                        <Image src={src} alt={tr(`Preview ${index + 1}`)} fill className="object-cover" unoptimized />
                         <div className="absolute inset-x-1 bottom-1 flex justify-center gap-1">
                           <button type="button" onClick={() => setCoverIndex(index)} className="rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-[var(--m-ink)]">
-                            {index === coverIndex ? 'Cover' : 'Set'}
+                            {index === coverIndex ? tr('Cover') : tr('Set')}
                           </button>
                           <button type="button" onClick={() => movePhoto(index, index - 1)} disabled={index === 0} className="rounded bg-white/90 px-1.5 py-0.5 text-[10px] disabled:opacity-40">&lt;</button>
                           <button type="button" onClick={() => movePhoto(index, index + 1)} disabled={index === imagePreviews.length - 1} className="rounded bg-white/90 px-1.5 py-0.5 text-[10px] disabled:opacity-40">&gt;</button>
-                          <button type="button" onClick={() => removePhoto(index)} className="rounded bg-white/90 px-1.5 py-0.5 text-[10px] text-red-700">Remove</button>
+                          <button type="button" onClick={() => removePhoto(index)} className="rounded bg-white/90 px-1.5 py-0.5 text-[10px] text-red-700">{tr('Remove')}</button>
                         </div>
                       </div>
                     ))}
@@ -382,29 +371,29 @@ export default function SellPage() {
                 >
                   3
                 </span>
-                <p className="font-display text-display-xs font-black">Basics</p>
+                <p className="font-display text-display-xs font-black">{tr('Basics')}</p>
               </div>
 
               <div className="space-y-4">
                 <div>
-                  <label htmlFor="sell-field-2" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Title *</label>
+                  <label htmlFor="sell-field-2" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{tr('Title *')}</label>
                   <input id="sell-field-2"
                     type="text"
                     required
                     maxLength={100}
                     value={form.title}
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    placeholder="e.g. TI-84 calculator used in STAT 250"
+                    placeholder={tr('e.g. TI-84 calculator used in STAT 250')}
                     className="ui-input"
                   />
                   <p className="mt-1 text-right text-xs" style={{ color: 'var(--m-muted)' }}>{form.title.length}/100</p>
                 </div>
 
                 <div className="rounded-xl bg-[var(--m-soft)] p-3 sm:p-4">
-                  <p className="text-sm font-medium mb-3" style={{ color: 'var(--m-ink)' }}>Basic details</p>
+                  <p className="text-sm font-medium mb-3" style={{ color: 'var(--m-ink)' }}>{tr('Basic details')}</p>
                   <div className="grid gap-4 sm:grid-cols-3">
                     <div>
-                      <label htmlFor="sell-field-3" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{form.category === 'sublease' ? 'Monthly rent *' : 'Price *'}</label>
+                      <label htmlFor="sell-field-3" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{form.category === 'sublease' ? tr('Monthly rent *') : tr('Price *')}</label>
                       <div className="relative">
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--m-muted)]">$</span>
                         <input id="sell-field-3"
@@ -421,7 +410,7 @@ export default function SellPage() {
                     </div>
 
                     <div>
-                      <label htmlFor="sell-field-4" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Category *</label>
+                      <label htmlFor="sell-field-4" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{tr('Category *')}</label>
                       <select id="sell-field-4"
                         value={form.category}
                         onChange={(e) => setForm({ ...form, category: e.target.value as Category })}
@@ -429,14 +418,14 @@ export default function SellPage() {
                       >
                         {(Object.keys(CATEGORY_LABELS) as Category[]).map((cat) => (
                           <option key={cat} value={cat}>
-                            {CATEGORY_LABELS[cat]}
+                            {tr(CATEGORY_LABELS[cat])}
                           </option>
                         ))}
                       </select>
                     </div>
 
                     {form.category === 'sublease' ? null : (<div>
-                      <label htmlFor="sell-field-5" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Condition *</label>
+                      <label htmlFor="sell-field-5" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{tr('Condition *')}</label>
                       <select id="sell-field-5"
                         value={form.condition}
                         onChange={(e) => setForm({ ...form, condition: e.target.value as Condition })}
@@ -444,7 +433,7 @@ export default function SellPage() {
                       >
                         {(Object.keys(CONDITION_LABELS) as Condition[]).map((cond) => (
                           <option key={cond} value={cond}>
-                            {CONDITION_LABELS[cond]}
+                            {tr(CONDITION_LABELS[cond])}
                           </option>
                         ))}
                       </select>
@@ -453,7 +442,7 @@ export default function SellPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="sell-field-6" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Description *</label>
+                  <label htmlFor="sell-field-6" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{tr('Description *')}</label>
                   {form.category === 'sublease' ? <p className="mb-2 text-sm text-[var(--m-muted)]">{t('sublease.hint')}</p> : null}
                   <textarea id="sell-field-6"
                     required
@@ -461,7 +450,7 @@ export default function SellPage() {
                     maxLength={3000}
                     value={form.description}
                     onChange={(e) => setForm({ ...form, description: e.target.value })}
-                    placeholder={form.category === 'sublease' ? 'Move-in and move-out dates, utilities, furnished or not, roommates.' : 'Condition details, what is included, and best pickup time.'}
+                    placeholder={form.category === 'sublease' ? tr('Move-in and move-out dates, utilities, furnished or not, roommates.') : tr('Condition details, what is included, and best pickup time.')}
                     className="ui-input resize-none"
                   />
                   <p className="mt-1 text-right text-xs" style={{ color: 'var(--m-muted)' }}>{form.description.length}/3000</p>
@@ -469,10 +458,10 @@ export default function SellPage() {
 
                 {form.category === 'textbooks' ? (
                   <div className="rounded-xl bg-[var(--m-soft)] p-3 sm:p-4">
-                    <p className="text-sm font-medium mb-3" style={{ color: 'var(--m-ink)' }}>Course material details (optional)</p>
+                    <p className="text-sm font-medium mb-3" style={{ color: 'var(--m-ink)' }}>{tr('Course material details (optional)')}</p>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
-                        <label htmlFor="sell-field-7" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Course code</label>
+                        <label htmlFor="sell-field-7" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{tr('Course code')}</label>
                         <input id="sell-field-7"
                           type="text"
                           value={form.courseCode}
@@ -482,7 +471,7 @@ export default function SellPage() {
                         />
                       </div>
                       <div>
-                        <label htmlFor="sell-field-8" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Professor</label>
+                        <label htmlFor="sell-field-8" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{tr('Professor')}</label>
                         <input id="sell-field-8"
                           type="text"
                           value={form.professorName}
@@ -492,22 +481,22 @@ export default function SellPage() {
                         />
                       </div>
                       <div>
-                        <label htmlFor="sell-field-9" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Edition</label>
+                        <label htmlFor="sell-field-9" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{tr('Edition')}</label>
                         <input id="sell-field-9"
                           type="text"
                           value={form.edition}
                           onChange={(e) => setForm({ ...form, edition: e.target.value })}
-                          placeholder="e.g. 8th edition"
+                          placeholder={tr('e.g. 8th edition')}
                           className="ui-input"
                         />
                       </div>
                       <div className="sm:col-span-2">
-                        <label htmlFor="sell-field-10" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Bundle notes</label>
+                        <label htmlFor="sell-field-10" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{tr('Bundle notes')}</label>
                         <input id="sell-field-10"
                           type="text"
                           value={form.bundleNotes}
                           onChange={(e) => setForm({ ...form, bundleNotes: e.target.value })}
-                          placeholder="e.g. Includes workbook + formula sheet"
+                          placeholder={tr('e.g. Includes workbook + formula sheet')}
                           className="ui-input"
                         />
                       </div>
@@ -524,19 +513,18 @@ export default function SellPage() {
                     style={{ color: 'var(--m-muted)', background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }}
                   >
                     <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform" style={{ transform: showAdvanced ? 'rotate(180deg)' : 'none' }} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m6 9 6 6 6-6"/></svg>
-                    {showAdvanced ? 'Hide' : 'Show'} advanced options (tags)
-                  </button>
+                    {showAdvanced ? tr('Hide') : tr('Show')}{tr(' advanced options (tags)')}</button>
                   {showAdvanced && (
                     <div className="mt-3">
-                      <label htmlFor="sell-field-11" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Tags (optional)</label>
+                      <label htmlFor="sell-field-11" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{tr('Tags (optional)')}</label>
                       <input id="sell-field-11"
                         type="text"
                         value={form.tags}
                         onChange={(e) => setForm({ ...form, tags: e.target.value })}
-                        placeholder="exam prep, move-out, pickup today"
+                        placeholder={tr('exam prep, move-out, pickup today')}
                         className="ui-input"
                       />
-                      <p className="mt-1 text-xs" style={{ color: 'var(--m-muted)' }}>Comma-separated. Up to 5 tags.</p>
+                      <p className="mt-1 text-xs" style={{ color: 'var(--m-muted)' }}>{tr('Comma-separated. Up to 5 tags.')}</p>
                     </div>
                   )}
                 </div>
@@ -552,15 +540,15 @@ export default function SellPage() {
                 >
                   4
                 </span>
-                <p className="font-display text-display-xs font-black">Pickup zone</p>
+                <p className="font-display text-display-xs font-black">{tr('Pickup zone')}</p>
               </div>
 
               <div className="space-y-4">
                 <div className="rounded-xl bg-[var(--m-soft)] p-3 sm:p-4">
-                  <p className="text-sm font-medium mb-3" style={{ color: 'var(--m-ink)' }}>Pickup setup</p>
+                  <p className="text-sm font-medium mb-3" style={{ color: 'var(--m-ink)' }}>{tr('Pickup setup')}</p>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="sell-field-12" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>Campus *</label>
+                      <label htmlFor="sell-field-12" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{tr('Campus *')}</label>
                       <select id="sell-field-12"
                         value={form.campusLocation}
                         onChange={(e) => setForm({ ...form, campusLocation: e.target.value as CampusLocation })}
@@ -568,14 +556,14 @@ export default function SellPage() {
                       >
                         {(Object.keys(LOCATION_LABELS) as CampusLocation[]).map((loc) => (
                           <option key={loc} value={loc}>
-                            {LOCATION_LABELS[loc]}
+                            {tr(LOCATION_LABELS[loc])}
                           </option>
                         ))}
                       </select>
                     </div>
 
                     <div>
-                      <label htmlFor="sell-field-13" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{form.category === 'sublease' ? 'Location *' : 'Pickup zone *'}</label>
+                      <label htmlFor="sell-field-13" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{form.category === 'sublease' ? tr('Location *') : tr('Pickup zone *')}</label>
                       <select id="sell-field-13"
                         value={form.pickupZone}
                         onChange={(e) => setForm({ ...form, pickupZone: e.target.value as PickupZone })}
@@ -583,7 +571,7 @@ export default function SellPage() {
                       >
                         {(Object.keys(PICKUP_ZONE_LABELS) as PickupZone[]).map((zone) => (
                           <option key={zone} value={zone}>
-                            {PICKUP_ZONE_LABELS[zone]}
+                            {tr(PICKUP_ZONE_LABELS[zone])}
                           </option>
                         ))}
                       </select>
@@ -592,14 +580,14 @@ export default function SellPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="sell-field-14" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{form.category === 'sublease' ? 'Neighborhood *' : 'Pickup notes *'}</label>
+                  <label htmlFor="sell-field-14" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{form.category === 'sublease' ? tr('Neighborhood *') : tr('Pickup notes *')}</label>
                   <textarea id="sell-field-14"
                     required
                     rows={3}
                     maxLength={300}
                     value={form.pickupNotes}
                     onChange={(e) => setForm({ ...form, pickupNotes: e.target.value })}
-                    placeholder={form.category === 'sublease' ? 'Neighborhood or complex, not your unit number' : 'e.g. Johnson Center lobby near the info desk, weekdays after 2pm'}
+                    placeholder={form.category === 'sublease' ? tr('Neighborhood or complex, not your unit number') : tr('e.g. Johnson Center lobby near the info desk, weekdays after 2pm')}
                     className="ui-input resize-none"
                   />
                   <p className="mt-1 text-right text-xs" style={{ color: 'var(--m-muted)' }}>{form.pickupNotes.length}/300</p>
@@ -607,7 +595,7 @@ export default function SellPage() {
               </div>
             </section>
 
-            {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+            {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{tr(error)}</p> : null}
 
             {/* Desktop/tablet submit row — hidden on mobile in favor of the sticky bar below */}
             <div className="hidden gap-3 sm:flex">
@@ -617,11 +605,9 @@ export default function SellPage() {
                 className="w-full h-14 rounded-2xl text-white font-bold text-[15px] flex items-center justify-center gap-2 transition-opacity hover:opacity-90 disabled:opacity-60"
                 style={{ background: 'var(--m-pop)' }}
               >
-                {submitting ? 'Posting…' : 'Post listing →'}
+                {submitting ? tr('Posting…') : tr('Post listing →')}
               </button>
-              <a href="/my-listings" className="ui-btn-secondary">
-                Cancel
-              </a>
+              <a href="/my-listings" className="ui-btn-secondary">{tr('Cancel')}</a>
             </div>
 
             {/* Mobile-only spacer so content isn't hidden behind the sticky submit bar */}
@@ -641,31 +627,27 @@ export default function SellPage() {
                 className="w-full h-12 rounded-2xl text-white font-bold text-[15px] flex items-center justify-center gap-2 transition-opacity hover:opacity-90 disabled:opacity-60"
                 style={{ background: 'var(--m-pop)' }}
               >
-                {submitting ? 'Posting…' : 'Post listing →'}
+                {submitting ? tr('Posting…') : tr('Post listing →')}
               </button>
-              <a href="/my-listings" className="ui-btn-secondary flex items-center">
-                Cancel
-              </a>
+              <a href="/my-listings" className="ui-btn-secondary flex items-center">{tr('Cancel')}</a>
             </div>
           </div>
         </div>
 
         <div className="hidden lg:block">
           <div className="sticky top-[88px]">
-            <p className="font-mono-label text-[10px] uppercase tracking-[0.18em] mb-3" style={{ color: 'var(--m-muted)' }}>
-              Live preview
-            </p>
+            <p className="font-mono-label text-[10px] uppercase tracking-[0.18em] mb-3" style={{ color: 'var(--m-muted)' }}>{tr('Live preview')}</p>
             <div className="rounded-[var(--r-lg)] border bg-white p-4" style={{ borderColor: 'var(--m-line)' }}>
               <div className="relative aspect-square overflow-hidden rounded-xl bg-[var(--m-soft)]">
                 {imagePreviews[coverIndex] ? (
-                  <Image src={imagePreviews[coverIndex]} alt="Listing preview" fill className="object-cover" unoptimized />
+                  <Image src={imagePreviews[coverIndex]} alt={tr('Listing preview')} fill className="object-cover" unoptimized />
                 ) : null}
               </div>
               <p className="font-display font-black text-[26px] mt-3 tabular-nums" style={{ color: form.price ? 'var(--m-ink)' : 'var(--m-muted)' }}>
-                {form.price ? formatPrice(form.price, form.category) : '—'}
+                {form.price ? tr(formatPrice(form.price, form.category)) : '—'}
               </p>
               <p className="text-[13px] font-semibold mt-1 line-clamp-2 min-h-[2.4em]" style={{ color: form.title ? 'var(--m-ink)' : 'var(--m-muted)' }}>
-                {form.title || 'Your title shows here'}
+                {form.title || tr('Your title shows here')}
               </p>
             </div>
           </div>

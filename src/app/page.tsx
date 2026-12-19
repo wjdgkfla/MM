@@ -9,7 +9,7 @@ import { SubNavRail } from '@/components/SubNavRail'
 import { FilterDrawer, FilterState } from '@/components/FilterDrawer'
 import { SeasonalRibbon } from '@/components/SeasonalRibbon'
 import { useFavorites } from '@/lib/useFavorites'
-import { CAMPUS_LOCATIONS, CampusLocation, CATEGORIES, CONDITIONS, PICKUP_ZONES, Category, Listing, LISTING_KINDS, ListingKind, CONDITION_LABELS, LOCATION_LABELS, PICKUP_ZONE_LABELS } from '@/lib/types'
+import { CAMPUS_LOCATIONS, CampusLocation, CATEGORIES, CONDITIONS, PICKUP_ZONES, CATEGORY_LABELS, Category, Listing, LISTING_KINDS, ListingKind, CONDITION_LABELS, LOCATION_LABELS, PICKUP_ZONE_LABELS } from '@/lib/types'
 import { useAuthSession } from '@/lib/auth/useAuthSession'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { showToast } from '@/components/Toast'
@@ -59,7 +59,7 @@ function countFilters(f: FilterState): number {
 
 function HomeContent() {
   const router = useRouter()
-  const { t } = useLocale()
+  const { t, tr } = useLocale()
   const { session } = useAuthSession()
   const { savedSet, toggleFavorite } = useFavorites(session?.userId)
 
@@ -340,16 +340,14 @@ function HomeContent() {
           {/* Active search label */}
           {search && (
             <div className="mb-5 flex items-center gap-2">
-              <span className="text-[13px]" style={{ color: 'var(--m-muted)' }}>Results for</span>
+              <span className="text-[13px]" style={{ color: 'var(--m-muted)' }}>{tr('Results for')}</span>
               <strong className="text-[13px]" style={{ color: 'var(--m-ink)' }}>&ldquo;{search}&rdquo;</strong>
               <button
                 type="button"
                 onClick={clearAll}
                 className="text-[12px] hover:underline"
                 style={{ color: 'var(--m-muted)', background: 'transparent', border: 'none', cursor: 'pointer' }}
-              >
-                Clear
-              </button>
+              >{tr('Clear')}</button>
             </div>
           )}
 
@@ -358,26 +356,22 @@ function HomeContent() {
             <div className="mb-5 flex flex-wrap items-center gap-2">
               {category && (
                 <span className="flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-medium" style={{ borderColor: 'var(--m-ink)', color: 'var(--m-ink)' }}>
-                  {category}
-                  <button onClick={() => setCategory(null)} aria-label={`Remove filter: ${category}`} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', color: 'var(--m-muted)' }}>
+                  {tr(CATEGORY_LABELS[category])}
+                  <button onClick={() => setCategory(null)} aria-label={tr(`Remove filter: ${CATEGORY_LABELS[category]}`)} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', color: 'var(--m-muted)' }}>
                     <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
                   </button>
                 </span>
               )}
               {filterChips(filters).map(chip => (
                 <span key={chip.key} className="flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-medium" style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)' }}>
-                  {chip.label}
-                  <button onClick={() => clearFilterChip(chip.key)} aria-label={`Remove filter: ${chip.label}`} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', color: 'var(--m-muted)' }}>
+                  {tr(chip.label)}
+                  <button onClick={() => clearFilterChip(chip.key)} aria-label={tr(`Remove filter: ${chip.label}`)} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', color: 'var(--m-muted)' }}>
                     <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
                   </button>
                 </span>
               ))}
-              <button onClick={clearAll} className="text-[12px] hover:underline" style={{ color: 'var(--m-muted)', background: 'transparent', border: 'none', cursor: 'pointer' }}>
-                Reset all
-              </button>
-              <button onClick={saveCurrentSearch} className="text-[12px] font-semibold hover:underline" style={{ color: 'var(--m-green)', background: 'transparent', border: 'none', cursor: 'pointer' }}>
-                Save search
-              </button>
+              <button onClick={clearAll} className="text-[12px] hover:underline" style={{ color: 'var(--m-muted)', background: 'transparent', border: 'none', cursor: 'pointer' }}>{tr('Reset all')}</button>
+              <button onClick={saveCurrentSearch} className="text-[12px] font-semibold hover:underline" style={{ color: 'var(--m-green)', background: 'transparent', border: 'none', cursor: 'pointer' }}>{tr('Save search')}</button>
             </div>
           )}
 
@@ -400,11 +394,9 @@ function HomeContent() {
           ) : fetchError ? (
             <div className="py-16 text-center">
               <div className="mx-auto max-w-md rounded-3xl border border-dashed bg-white px-6 py-10" style={{ borderColor: 'var(--m-line)' }}>
-                <p className="text-[16px] font-semibold text-red-600">Could not load listings</p>
+                <p className="text-[16px] font-semibold text-red-600">{tr('Could not load listings')}</p>
                 <p className="mt-2 text-sm" style={{ color: 'var(--m-muted)' }}>{fetchError}</p>
-                <button type="button" onClick={() => window.location.reload()} className="mt-4 ui-btn-secondary text-sm">
-                  Try again
-                </button>
+                <button type="button" onClick={() => window.location.reload()} className="mt-4 ui-btn-secondary text-sm">{tr('Try again')}</button>
               </div>
             </div>
 
@@ -418,20 +410,15 @@ function HomeContent() {
                 </div>
                 {search ? (
                   <>
-                    <p className="text-[16px] font-bold" style={{ color: 'var(--m-ink)' }}>
-                      No listings yet for &ldquo;{search}&rdquo;
+                    <p className="text-[16px] font-bold" style={{ color: 'var(--m-ink)' }}>{tr('No listings yet for “')}{search}&rdquo;
                     </p>
-                    <p className="mt-1.5 text-[13px]" style={{ color: 'var(--m-muted)' }}>
-                      Nobody has listed that yet — post a Wanted to let sellers know you&apos;re looking.
-                    </p>
+                    <p className="mt-1.5 text-[13px]" style={{ color: 'var(--m-muted)' }}>{tr('Nobody has listed that yet — post a Wanted to let sellers know you\'re looking.')}</p>
                     <div className="mt-5 flex flex-wrap justify-center gap-3">
                       <a
                         href={`/sell?kind=wanted&q=${encodeURIComponent(search)}`}
                         className="flex h-10 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold text-white transition-opacity hover:opacity-90"
                         style={{ background: 'var(--m-pop)' }}
-                      >
-                        + Post Wanted
-                      </a>
+                      >{tr('+ Post Wanted')}</a>
                       <button
                         type="button"
                         onClick={notifyMe}
@@ -439,25 +426,21 @@ function HomeContent() {
                         className="flex h-10 items-center gap-1.5 rounded-full border px-4 text-[13px] font-semibold disabled:opacity-60"
                         style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)' }}
                       >
-                        {notifyMeSaved ? "You'll be notified" : notifyMeSaving ? 'Saving…' : 'Notify me when one is posted'}
+                        {notifyMeSaved ? tr("You'll be notified") : notifyMeSaving ? tr('Saving…') : tr('Notify me when one is posted')}
                       </button>
-                      <button type="button" onClick={clearAll} className="flex h-10 items-center rounded-full border px-4 text-[13px] font-semibold" style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)' }}>
-                        Clear search
-                      </button>
+                      <button type="button" onClick={clearAll} className="flex h-10 items-center rounded-full border px-4 text-[13px] font-semibold" style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)' }}>{tr('Clear search')}</button>
                     </div>
                   </>
                 ) : (
                   <>
                     <p className="text-[16px] font-bold" style={{ color: 'var(--m-ink)' }}>
-                      {hasAnyFilter ? 'Nothing matches those filters' : 'No listings yet'}
+                      {hasAnyFilter ? tr('Nothing matches those filters') : tr('No listings yet')}
                     </p>
                     <p className="mt-1.5 text-[13px]" style={{ color: 'var(--m-muted)' }}>
-                      {hasAnyFilter ? 'Try widening the price range or removing a filter.' : 'Be the first to post something.'}
+                      {hasAnyFilter ? tr('Try widening the price range or removing a filter.') : tr('Be the first to post something.')}
                     </p>
                     {hasAnyFilter && (
-                      <button type="button" onClick={clearAll} className="mt-5 ui-btn-secondary px-5 text-sm">
-                        Reset filters
-                      </button>
+                      <button type="button" onClick={clearAll} className="mt-5 ui-btn-secondary px-5 text-sm">{tr('Reset filters')}</button>
                     )}
                   </>
                 )}
@@ -503,11 +486,9 @@ function HomeContent() {
                       <>
                         <svg viewBox="0 0 24 24" className="h-4 w-4 animate-spin" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                           <path d="M21 12a9 9 0 1 1-6.2-8.6"/>
-                        </svg>
-                        Loading…
-                      </>
+                        </svg>{tr('Loading…')}</>
                     ) : (
-                      'Load more'
+                      tr('Load more')
                     )}
                   </button>
                 </div>

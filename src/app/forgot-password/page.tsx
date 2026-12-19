@@ -5,7 +5,7 @@ import { getSupabaseClient } from '@/lib/supabase/client'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 
 export default function ForgotPasswordPage() {
-  const { t } = useLocale()
+  const { t, tr } = useLocale()
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
   const [error, setError] = useState('')
@@ -56,7 +56,7 @@ export default function ForgotPasswordPage() {
             <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{t('signin.email')}</label>
             <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@gmu.edu" className="ui-input" />
           </div>
-          {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+          {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{tr(error)}</p> : null}
           <button type="submit" disabled={submitting} className="ui-btn-primary w-full">
             {submitting ? t('forgot.sending') : t('forgot.submit')}
           </button>

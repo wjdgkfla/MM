@@ -9,7 +9,7 @@ import { formatRecency } from '@/lib/time'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 
 export default function NotificationsPage() {
-  const { t } = useLocale()
+  const { t, tr } = useLocale()
   const { session, loading } = useAuthSession()
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [loadingList, setLoadingList] = useState(true)
@@ -101,7 +101,7 @@ export default function NotificationsPage() {
               <div>
                 <p className="font-semibold text-[var(--m-ink)]">{notification.title}</p>
                 <p className="mt-1 text-sm text-[var(--m-muted)]">{notification.body}</p>
-                <p className="mt-2 text-xs text-[var(--m-muted)]">{formatRecency(notification.createdAt)}</p>
+                <p className="mt-2 text-xs text-[var(--m-muted)]">{tr(formatRecency(notification.createdAt))}</p>
               </div>
               {!notification.isRead ? <span className="mt-1 h-2 w-2 rounded-full bg-[var(--m-pop)]" /> : null}
             </div>

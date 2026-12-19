@@ -9,7 +9,7 @@ import { sanitizeRedirectPath } from '@/lib/validators'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 
 export default function SignInPage() {
-  const { t } = useLocale()
+  const { t, tr } = useLocale()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [redirect, setRedirect] = useState('/')
@@ -68,9 +68,7 @@ export default function SignInPage() {
         <p className="mt-1 text-[13px]" style={{ color: 'var(--m-muted)' }}>{t('signin.subtitle')}</p>
 
         {resetSuccess ? (
-          <p className="mt-4 rounded-lg px-3 py-2 text-sm font-medium" style={{ background: 'var(--m-green-soft)', color: 'var(--m-green)' }}>
-            Password reset successfully. Sign in with your new password.
-          </p>
+          <p className="mt-4 rounded-lg px-3 py-2 text-sm font-medium" style={{ background: 'var(--m-green-soft)', color: 'var(--m-green)' }}>{tr('Password reset successfully. Sign in with your new password.')}</p>
         ) : null}
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
@@ -92,15 +90,15 @@ export default function SignInPage() {
               minLength={6}
               value={password}
               onChange={(e) => { setPassword(e.target.value); setError('') }}
-              placeholder="Enter your password"
+              placeholder={tr('Enter your password')}
               className="ui-input"
             />
             <p className="text-right text-xs mt-1">
-              <Link href="/forgot-password" className="hover:underline" style={{ color: 'var(--m-green)' }}>Forgot password?</Link>
+              <Link href="/forgot-password" className="hover:underline" style={{ color: 'var(--m-green)' }}>{tr('Forgot password?')}</Link>
             </p>
           </div>
 
-          {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+          {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{tr(error)}</p> : null}
 
           <button type="submit" disabled={submitting} className="ui-btn-primary w-full">
             {submitting ? t('signin.submitting') : t('signin.submit')}

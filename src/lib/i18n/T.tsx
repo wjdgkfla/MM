@@ -7,3 +7,8 @@ import type { TranslationKey } from './translations'
 export function T({ k, vars }: { k: TranslationKey; vars?: Record<string, string | number> }) {
   return <>{useLocale().t(k, vars)}</>
 }
+
+// Same, for English text that has no key (see koPhrases.ts).
+export function Tr({ text }: { text: string }) {
+  return <>{useLocale().tr(text)}</>
+}

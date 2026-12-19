@@ -21,6 +21,7 @@ const SUGGESTED_BATCHES = [
 const RECENT_SEARCHES = ['TI-84 calculator', 'IKEA desk', 'MATH 113 textbook', 'mini fridge']
 
 function RotatingWord() {
+  const { tr } = useLocale()
   const [current, setCurrent] = useState(0)
   const [prev, setPrev]       = useState<number | null>(null)
   const [animKey, setAnimKey] = useState(0)
@@ -56,11 +57,11 @@ function RotatingWord() {
     <span style={{ position: 'relative', display: 'inline-flex', height: '1.2em', verticalAlign: 'bottom', overflow: 'hidden' }}>
       {prev !== null && (
         <span style={{ ...wordStyle, color: colorFor(prev), position: 'absolute', animation: 'wordOut 320ms cubic-bezier(0.22,1,0.36,1) both' }}>
-          {ROTATING_WORDS[prev]}
+          {tr(ROTATING_WORDS[prev])}
         </span>
       )}
       <span key={animKey} style={{ ...wordStyle, color: colorFor(current), animation: animKey > 0 ? 'wordIn 320ms cubic-bezier(0.22,1,0.36,1) both' : 'none' }}>
-        {ROTATING_WORDS[current]}
+        {tr(ROTATING_WORDS[current])}
       </span>
     </span>
   )
@@ -68,6 +69,7 @@ function RotatingWord() {
 
 /* ── TypeAhead panel ─────────────────────────────────────── */
 function TypeAheadPanel({ query, onSelect }: { query: string; onSelect: (v: string) => void }) {
+  const { tr } = useLocale()
   const recents  = (query
     ? RECENT_SEARCHES.filter(s => s.toLowerCase().includes(query.toLowerCase()))
     : RECENT_SEARCHES
@@ -93,7 +95,7 @@ function TypeAheadPanel({ query, onSelect }: { query: string; onSelect: (v: stri
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>
         )}
       </span>
-      {label}
+      {tr(label)}
     </button>
   )
 
@@ -105,13 +107,13 @@ function TypeAheadPanel({ query, onSelect }: { query: string; onSelect: (v: stri
       <div className="grid gap-5" style={{ gridTemplateColumns: recents.length && trending.length ? '1fr 1fr' : '1fr' }}>
         {recents.length > 0 && (
           <div>
-            <p className="mb-1.5 ml-2 text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: 'var(--m-muted)' }}>Recent</p>
+            <p className="mb-1.5 ml-2 text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: 'var(--m-muted)' }}>{tr('Recent')}</p>
             {recents.map(s => <Row key={s} icon="clock" label={s} />)}
           </div>
         )}
         {trending.length > 0 && (
           <div style={{ borderLeft: recents.length ? '1px solid var(--m-line)' : 'none', paddingLeft: recents.length ? 20 : 0 }}>
-            <p className="mb-1.5 ml-2 text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: 'var(--m-muted)' }}>Trending now</p>
+            <p className="mb-1.5 ml-2 text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: 'var(--m-muted)' }}>{tr('Trending now')}</p>
             {trending.map(s => <Row key={s} icon="trending" label={s} />)}
           </div>
         )}
@@ -122,6 +124,7 @@ function TypeAheadPanel({ query, onSelect }: { query: string; onSelect: (v: stri
 
 /* ── Campus pill (inline inside search bar) ──────────────── */
 function CampusPill({ value, onChange }: { value: CampusLocation; onChange: (c: CampusLocation) => void }) {
+  const { tr } = useLocale()
   const [open, setOpen] = useState(false)
   return (
     <div style={{ position: 'relative', flexShrink: 0 }}>
@@ -135,8 +138,8 @@ function CampusPill({ value, onChange }: { value: CampusLocation; onChange: (c: 
           <path d="M12 22s7-7.5 7-13a7 7 0 0 0-14 0c0 5.5 7 13 7 13Z"/><circle cx="12" cy="9" r="2.5"/>
         </svg>
         {/* Drop the word "Campus" on phones so the search box has room for its placeholder. */}
-        <span className="sm:hidden">{LOCATION_LABELS[value].replace(' Campus', '')}</span>
-        <span className="hidden sm:inline">{LOCATION_LABELS[value]}</span>
+        <span className="sm:hidden">{tr(LOCATION_LABELS[value].replace(' Campus', ''))}</span>
+        <span className="hidden sm:inline">{tr(LOCATION_LABELS[value])}</span>
         <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" style={{ color: 'var(--m-muted)' }}>
           <path d="m6 9 6 6 6-6"/>
         </svg>
@@ -157,7 +160,7 @@ function CampusPill({ value, onChange }: { value: CampusLocation; onChange: (c: 
                 className="flex w-full items-center rounded-[10px] px-3 py-2 text-left text-[13px] font-medium transition-colors hover:bg-[var(--m-soft)]"
                 style={{ background: loc === value ? 'var(--m-soft)' : 'transparent', border: 'none', cursor: 'pointer', color: 'var(--m-ink)', fontFamily: 'inherit' }}
               >
-                {LOCATION_LABELS[loc]}
+                {tr(LOCATION_LABELS[loc])}
               </button>
             ))}
           </div>
@@ -169,6 +172,7 @@ function CampusPill({ value, onChange }: { value: CampusLocation; onChange: (c: 
 
 /* ── Featured listings collage (real photos, asymmetric trio) ── */
 function FeaturedCollage({ listings }: { listings: Listing[] }) {
+  const { tr } = useLocale()
   const photos = listings
     .map(l => ({ listing: l, src: l.coverImageUrl || l.imageUrls[0] }))
     .filter((p): p is { listing: Listing; src: string } => Boolean(p.src))
@@ -199,7 +203,7 @@ function FeaturedCollage({ listings }: { listings: Listing[] }) {
           >
             <p className="truncate text-[13px] font-semibold text-white">{listing.title}</p>
             <p className="text-[12px] font-bold text-white/90">
-              {formatPrice(listing.price, listing.category)}
+              {tr(formatPrice(listing.price, listing.category))}
             </p>
           </div>
         </Link>
@@ -216,7 +220,7 @@ interface HeroBlockProps {
 
 export function HeroBlock({ initialSearch = '', featuredListings = [] }: HeroBlockProps) {
   const router = useRouter()
-  const { t } = useLocale()
+  const { t, tr, locale } = useLocale()
   const [query,     setQuery]   = useState(initialSearch)
   const [campus,    setCampus]  = useState<CampusLocation>('fairfax')
   const [focused,   setFocused] = useState(false)
@@ -264,7 +268,9 @@ export function HeroBlock({ initialSearch = '', featuredListings = [] }: HeroBlo
           className="text-display-lg font-bold leading-[1.15] tracking-[-0.02em] sm:text-display-xl"
           style={{ color: 'var(--m-ink)', fontFamily: 'var(--font-geist-sans, system-ui, sans-serif)' }}
         >
-          Find&nbsp;<RotatingWord />&nbsp;at Mason Market
+          {locale === 'ko'
+            ? <>Mason Market에서&nbsp;<RotatingWord />&nbsp;찾기</>
+            : <>Find&nbsp;<RotatingWord />&nbsp;at Mason Market</>}
         </h1>
 
         {/* ── Subhead ── */}
@@ -326,7 +332,7 @@ export function HeroBlock({ initialSearch = '', featuredListings = [] }: HeroBlo
               {/* Search button */}
               <button
                 type="submit"
-                aria-label="Search"
+                aria-label={tr('Search')}
                 className="mr-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white transition-opacity hover:opacity-80"
                 style={{ background: 'var(--m-green)', border: 'none', cursor: 'pointer' }}
               >
@@ -369,7 +375,7 @@ export function HeroBlock({ initialSearch = '', featuredListings = [] }: HeroBlo
                 key={dir}
                 type="button"
                 onClick={() => setBatch(b => (b + delta + batches) % batches)}
-                aria-label={`${label} suggestions`}
+                aria-label={tr(`${label} suggestions`)}
                 className="flex h-8 w-8 items-center justify-center opacity-50 hover:opacity-100 transition-opacity sm:h-3.5 sm:w-[18px]"
                 style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--m-muted)', padding: 0 }}
               >

@@ -24,7 +24,7 @@ export function SubNavRail({
   totalCount, loading,
   categoryCounts = {},
 }: SubNavRailProps) {
-  const { t, locale } = useLocale()
+  const { t, locale, tr } = useLocale()
 
   const SORT_OPTIONS: { value: SortOption; label: string }[] = [
     { value: 'newest',     label: t('nav.sortNewest') },
@@ -59,7 +59,7 @@ export function SubNavRail({
                   borderColor: active ? 'var(--m-ink)' : 'var(--m-line)',
                 }}
               >
-                {c.label}
+                {tr(c.label)}
               </button>
             )
           })}
@@ -94,7 +94,7 @@ export function SubNavRail({
                 style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)' }}
               >
                 {SORT_OPTIONS.map(o => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
+                  <option key={o.value} value={o.value}>{tr(o.label)}</option>
                 ))}
               </select>
               <svg className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" style={{ color: 'var(--m-muted)' }}>

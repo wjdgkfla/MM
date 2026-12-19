@@ -1,5 +1,6 @@
 'use client'
 
+import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { useEffect, useState } from 'react'
 
 interface Season {
@@ -22,6 +23,7 @@ function getCurrentSeason(): Season | null {
 }
 
 export function SeasonalRibbon() {
+  const { tr } = useLocale()
   const [dismissed, setDismissed] = useState(false)
   const [season, setSeason] = useState<Season | null>(null)
 
@@ -47,7 +49,7 @@ export function SeasonalRibbon() {
     >
       <span className="text-[15px]">{season.emoji}</span>
       <span>
-        <strong className="font-bold">{season.label}</strong>
+        <strong className="font-bold">{tr(season.label)}</strong>
         {' — '}
         {season.body}
       </span>
@@ -60,7 +62,7 @@ export function SeasonalRibbon() {
       </a>
       <button
         onClick={handleDismiss}
-        aria-label="Dismiss"
+        aria-label={tr('Dismiss')}
         className="absolute right-3 top-2 flex h-7 w-7 items-center justify-center rounded-full opacity-70 hover:opacity-100 transition-opacity"
         style={{ background: 'transparent', border: 'none', color: 'white', cursor: 'pointer' }}
       >

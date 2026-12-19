@@ -14,7 +14,7 @@ async function uploadProfileImage(file: File): Promise<string> {
 }
 
 export default function ProfilePage() {
-  const { t } = useLocale()
+  const { t, tr } = useLocale()
   const { session, loading } = useAuthSession()
   const [user, setUser] = useState<User | null>(null)
   const [displayName, setDisplayName] = useState('')
@@ -135,7 +135,7 @@ export default function ProfilePage() {
           <div>
             <label className="mb-2 block text-sm font-medium text-[var(--m-ink)]">{t('profile.campus')}</label>
             <select value={homeCampus} onChange={(e) => setHomeCampus(e.target.value as User['homeCampus'])} className="ui-input">
-              {CAMPUS_LOCATIONS.map((campus) => <option key={campus} value={campus}>{LOCATION_LABELS[campus]}</option>)}
+              {CAMPUS_LOCATIONS.map((campus) => <option key={campus} value={campus}>{tr(LOCATION_LABELS[campus])}</option>)}
             </select>
           </div>
           {message ? <p className="rounded-lg bg-[var(--m-soft)] px-3 py-2 text-sm text-[var(--m-ink)]">{message}</p> : null}

@@ -1,5 +1,6 @@
 'use client'
 
+import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { useEffect } from 'react'
 import Link from 'next/link'
 
@@ -10,6 +11,7 @@ export default function GlobalError({
   error: Error & { digest?: string }
   reset: () => void
 }) {
+  const { tr } = useLocale()
   useEffect(() => {
     console.error('[Mason Market] Unhandled error:', error)
   }, [error])
@@ -24,24 +26,18 @@ export default function GlobalError({
             <line x1="12" y1="16" x2="12.01" y2="16" />
           </svg>
         </div>
-        <h1 className="font-display text-xl font-bold" style={{ color: 'var(--m-ink)' }}>Something went wrong</h1>
-        <p className="mt-2 text-sm" style={{ color: 'var(--m-muted)' }}>
-          An unexpected error occurred. Try refreshing the page or going back to the feed.
-        </p>
+        <h1 className="font-display text-xl font-bold" style={{ color: 'var(--m-ink)' }}>{tr('Something went wrong')}</h1>
+        <p className="mt-2 text-sm" style={{ color: 'var(--m-muted)' }}>{tr('An unexpected error occurred. Try refreshing the page or going back to the feed.')}</p>
         {error.digest ? (
-          <p className="mt-2 font-mono text-xs" style={{ color: 'var(--m-muted)' }}>Error ID: {error.digest}</p>
+          <p className="mt-2 font-mono text-xs" style={{ color: 'var(--m-muted)' }}>{tr('Error ID: ')}{error.digest}</p>
         ) : null}
         <div className="mt-6 flex justify-center gap-3">
           <button
             type="button"
             onClick={reset}
             className="ui-btn-primary"
-          >
-            Try again
-          </button>
-          <Link href="/" className="ui-btn-secondary">
-            Back to feed
-          </Link>
+          >{tr('Try again')}</button>
+          <Link href="/" className="ui-btn-secondary">{tr('Back to feed')}</Link>
         </div>
       </div>
     </div>

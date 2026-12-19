@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { T } from '@/lib/i18n/T'
+import { T, Tr } from '@/lib/i18n/T'
 import { toPublicSeller } from '@/lib/publicSeller'
 import { ListingCard } from '@/components/ListingCard'
 import { SellerTrustCard } from '@/components/SellerTrustCard'
@@ -45,11 +45,11 @@ export default async function SellerProfilePage({ params }: { params: Promise<{ 
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl p-3" style={{ background: 'var(--m-soft)' }}>
             <p className="text-xs" style={{ color: 'var(--m-muted)' }}><T k="seller.joined" /></p>
-            <p className="mt-1 text-sm font-semibold" style={{ color: 'var(--m-ink)' }}>{formatPostedDate(seller.joinedAt)}</p>
+            <p className="mt-1 text-sm font-semibold" style={{ color: 'var(--m-ink)' }}><Tr text={formatPostedDate(seller.joinedAt)} /></p>
           </div>
           <div className="rounded-xl p-3" style={{ background: 'var(--m-soft)' }}>
             <p className="text-xs" style={{ color: 'var(--m-muted)' }}><T k="seller.active" /></p>
-            <p className="mt-1 text-sm font-semibold" style={{ color: 'var(--m-ink)' }}>{formatRecency(seller.lastActiveAt)}</p>
+            <p className="mt-1 text-sm font-semibold" style={{ color: 'var(--m-ink)' }}><Tr text={formatRecency(seller.lastActiveAt)} /></p>
           </div>
           <div className="rounded-xl p-3" style={{ background: 'var(--m-soft)' }}>
             <p className="text-xs" style={{ color: 'var(--m-muted)' }}><T k="seller.completed" /></p>

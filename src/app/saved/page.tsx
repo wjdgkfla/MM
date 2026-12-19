@@ -13,7 +13,7 @@ import { savedSearchUrl } from '@/lib/savedSearchUrl'
 
 export default function SavedPage() {
   const router = useRouter()
-  const { t } = useLocale()
+  const { t, tr } = useLocale()
   const [savedListings, setSavedListings] = useState<Listing[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
@@ -111,7 +111,7 @@ export default function SavedPage() {
                 style={{ borderColor: 'var(--m-line)' }}
               >
                 <Link href={savedSearchUrl(search)} className="font-medium hover:underline" style={{ color: 'var(--m-ink)' }}>
-                  {search.label}
+                  {tr(search.label)}
                 </Link>
                 <button
                   type="button"

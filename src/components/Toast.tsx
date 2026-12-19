@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
+import { useLocale } from '@/lib/i18n/LocaleProvider'
 
 export type ToastType = 'success' | 'error' | 'info'
 
@@ -32,6 +33,7 @@ export function showToast(message: string, type: ToastType = 'success') {
 
 export function ToastContainer() {
   const [toasts, setToasts] = useState<ToastMessage[]>([])
+  const { tr } = useLocale()
 
   useEffect(() => {
     const handler = (toast: ToastMessage) => {
@@ -75,7 +77,7 @@ export function ToastContainer() {
                 <circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/>
               </svg>
             )}
-            <span className="flex-1">{toast.message}</span>
+            <span className="flex-1">{tr(toast.message)}</span>
           </motion.div>
         ))}
       </AnimatePresence>

@@ -66,7 +66,7 @@ function conversationKey(listingId: string, a: string, b: string) {
 }
 
 export default function MessagesPage() {
-  const { t } = useLocale()
+  const { t, tr } = useLocale()
   const { session, loading: authLoading } = useAuthSession()
   const currentUserId = session?.userId || ''
   const [conversations, setConversations] = useState<ConversationSummary[]>([])
@@ -402,7 +402,7 @@ export default function MessagesPage() {
 
   const handleMarkSold = async () => {
     if (!selectedConversation || markingSold) return
-    const ok = window.confirm(`Mark "${selectedConversation.listingTitle}" as sold? This closes it to new messages.`)
+    const ok = window.confirm(tr(`Mark "${selectedConversation.listingTitle}" as sold? This closes it to new messages.`))
     if (!ok) return
     setMarkingSold(true)
     try {
@@ -459,7 +459,7 @@ export default function MessagesPage() {
 
   const handleBlockUser = async () => {
     if (!selectedConversation) return
-    if (!window.confirm(`Block ${selectedConversation.peerLabel}? They will no longer be able to message you.`)) return
+    if (!window.confirm(tr(`Block ${selectedConversation.peerLabel}? They will no longer be able to message you.`))) return
     setBlocking(true)
     try {
       const res = await fetch('/api/blocks', {
@@ -684,7 +684,7 @@ export default function MessagesPage() {
   }
 
   const handleCancelSale = async () => {
-    if (!transaction || !window.confirm(t('sale.cancelConfirm'))) return
+    if (!transaction || !window.confirm(tr(t('sale.cancelConfirm')))) return
     try {
       const res = await fetch(`/api/transactions/${transaction.id}`, {
         method: 'PATCH',
@@ -727,15 +727,15 @@ export default function MessagesPage() {
   }
 
   if (authLoading) {
-    return <div className="max-w-content mx-auto px-4 py-10 text-sm" style={{ color: 'var(--m-muted)' }}>Loading…</div>
+    return <div className="max-w-content mx-auto px-4 py-10 text-sm" style={{ color: 'var(--m-muted)' }}>{tr('Loading…')}</div>
   }
 
   if (!session) {
     return (
       <div className="max-w-narrow mx-auto px-4 py-8">
         <AuthRequiredCard
-          title="Sign in to access messages"
-          description="Messaging is available for signed-in GMU users."
+          title={tr('Sign in to access messages')}
+          description={tr('Messaging is available for signed-in GMU users.')}
           redirectTo="/messages"
         />
       </div>
@@ -757,14 +757,12 @@ export default function MessagesPage() {
         </div>
       ) : inboxError ? (
         <div className="mt-8 rounded-2xl border border-dashed p-8 text-center" style={{ borderColor: 'var(--m-line)' }}>
-          <p style={{ color: 'var(--m-muted)' }}>Couldn&apos;t load your conversations.</p>
+          <p style={{ color: 'var(--m-muted)' }}>{tr('Couldn\'t load your conversations.')}</p>
           <button
             type="button"
             onClick={() => window.location.reload()}
             className="mt-3 inline-block text-sm font-medium text-[var(--m-green)]"
-          >
-            Retry
-          </button>
+          >{tr('Retry')}</button>
         </div>
       ) : conversations.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed p-8 text-center" style={{ borderColor: 'var(--m-line)' }}>
@@ -779,9 +777,7 @@ export default function MessagesPage() {
           style={{ borderColor: 'var(--m-line)', minHeight: 560 }}
         >
           <aside className={`overflow-y-auto border-r bg-white ${showThread ? 'hidden lg:block' : 'block'}`} style={{ borderColor: 'var(--m-line)' }}>
-            <div className="px-3 py-2 text-[11px] font-semibold" style={{ color: 'var(--m-muted)' }}>
-              Conversations
-            </div>
+            <div className="px-3 py-2 text-[11px] font-semibold" style={{ color: 'var(--m-muted)' }}>{tr('Conversations')}</div>
             <ul className="space-y-1 px-1">
               {conversations.map((conversation) => (
                 <li key={conversation.key}>
@@ -798,7 +794,7 @@ export default function MessagesPage() {
                     <p className="mt-1 text-sm font-semibold" style={{ color: 'var(--m-ink)' }}>{conversation.peerLabel}</p>
                     <p className="mt-1 truncate text-xs" style={{ color: 'var(--m-muted)' }}>{conversation.lastMessage}</p>
                     <div className="mt-1 flex items-center justify-between gap-2">
-                      <p className="text-[11px]" style={{ color: 'var(--m-muted)' }}>{formatRecency(conversation.lastMessageAt)}</p>
+                      <p className="text-[11px]" style={{ color: 'var(--m-muted)' }}>{tr(formatRecency(conversation.lastMessageAt))}</p>
                       {conversation.unreadCount ? <span className="rounded-full bg-[var(--m-pop)] px-1.5 py-0.5 text-[10px] font-bold text-white">{conversation.unreadCount}</span> : null}
                     </div>
                   </button>
@@ -817,15 +813,12 @@ export default function MessagesPage() {
                     className="mb-2 flex items-center gap-1 text-xs font-medium lg:hidden"
                     style={{ color: 'var(--m-green)' }}
                   >
-                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M15 18l-6-6 6-6"/></svg>
-                    Back to conversations
-                  </button>
+                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M15 18l-6-6 6-6"/></svg>{tr('Back to conversations')}</button>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-xs" style={{ color: 'var(--m-muted)' }}>Listing</p>
+                      <p className="text-xs" style={{ color: 'var(--m-muted)' }}>{tr('Listing')}</p>
                       <p className="font-semibold" style={{ color: 'var(--m-ink)' }}>{selectedConversation.listingTitle}</p>
-                      <p className="text-xs" style={{ color: 'var(--m-muted)' }}>
-                        Chat with {selectedConversation.peerLabel} •{' '}
+                      <p className="text-xs" style={{ color: 'var(--m-muted)' }}>{tr('Chat with ')}{selectedConversation.peerLabel} •{' '}
                         <span style={{ color: selectedConversation.listingStatus === 'sold' ? '#c0392b' : selectedConversation.listingStatus === 'reserved' ? '#b45309' : 'var(--m-green)' }}>
                           {selectedConversation.listingStatus}
                         </span>
@@ -842,19 +835,17 @@ export default function MessagesPage() {
                           className="rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors hover:bg-[var(--m-soft)] disabled:opacity-50"
                           style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)' }}
                         >
-                          {markingSold ? 'Marking…' : '✓ Mark sold'}
+                          {markingSold ? tr('Marking…') : tr('✓ Mark sold')}
                         </button>
                       )}
-                      <Link href={`/item/${selectedConversation.listingId}`} className="text-xs font-medium hover:underline" style={{ color: 'var(--m-green)' }}>
-                        View listing →
-                      </Link>
+                      <Link href={`/item/${selectedConversation.listingId}`} className="text-xs font-medium hover:underline" style={{ color: 'var(--m-green)' }}>{tr('View listing →')}</Link>
                       <button
                         type="button"
                         onClick={() => setShowReportForm((current) => !current)}
                         className="text-xs font-medium hover:underline"
                         style={{ color: 'var(--m-muted)' }}
                       >
-                        {showReportForm ? 'Cancel report' : `Report ${selectedConversation.peerLabel}`}
+                        {showReportForm ? tr('Cancel report') : tr(`Report ${selectedConversation.peerLabel}`)}
                       </button>
                       <button
                         type="button"
@@ -863,7 +854,7 @@ export default function MessagesPage() {
                         className="text-xs font-medium hover:underline disabled:opacity-50"
                         style={{ color: 'var(--m-muted)' }}
                       >
-                        {blocking ? 'Blocking…' : `Block ${selectedConversation.peerLabel}`}
+                        {blocking ? tr('Blocking…') : tr(`Block ${selectedConversation.peerLabel}`)}
                       </button>
                     </div>
                   </div>
@@ -871,7 +862,7 @@ export default function MessagesPage() {
                   {showReportForm ? (
                     <form onSubmit={handleSubmitReport} className="mt-3 space-y-3 rounded-xl border bg-[var(--m-soft)] p-3" style={{ borderColor: 'var(--m-line)' }}>
                       <div>
-                        <label htmlFor="msg-field-1" className="mb-1 block text-sm font-medium" style={{ color: 'var(--m-ink)' }}>Reason</label>
+                        <label htmlFor="msg-field-1" className="mb-1 block text-sm font-medium" style={{ color: 'var(--m-ink)' }}>{tr('Reason')}</label>
                         <select id="msg-field-1"
                           value={reportReason}
                           onChange={(e) => setReportReason(e.target.value as ReportReason)}
@@ -879,24 +870,24 @@ export default function MessagesPage() {
                         >
                           {REPORT_REASONS.map((reason) => (
                             <option key={reason} value={reason}>
-                              {REPORT_REASON_LABELS[reason]}
+                              {tr(REPORT_REASON_LABELS[reason])}
                             </option>
                           ))}
                         </select>
                       </div>
                       <div>
-                        <label htmlFor="msg-field-2" className="mb-1 block text-sm font-medium" style={{ color: 'var(--m-ink)' }}>Notes (optional)</label>
+                        <label htmlFor="msg-field-2" className="mb-1 block text-sm font-medium" style={{ color: 'var(--m-ink)' }}>{tr('Notes (optional)')}</label>
                         <textarea id="msg-field-2"
                           rows={3}
                           maxLength={500}
                           value={reportNotes}
                           onChange={(e) => setReportNotes(e.target.value)}
-                          placeholder="What happened?"
+                          placeholder={tr('What happened?')}
                           className="ui-input resize-none"
                         />
                       </div>
                       <button type="submit" disabled={reportSubmitting} className="ui-btn-secondary">
-                        {reportSubmitting ? 'Submitting...' : 'Submit report'}
+                        {reportSubmitting ? tr('Submitting...') : tr('Submit report')}
                       </button>
                     </form>
                   ) : null}
@@ -928,15 +919,15 @@ export default function MessagesPage() {
                                   : undefined
                               }>
                                 <p className="font-mono-label text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--m-muted)' }}>
-                                  {message.parentOfferMessageId ? 'Counteroffer' : 'Offer'}
+                                  {message.parentOfferMessageId ? tr('Counteroffer') : tr('Offer')}
                                 </p>
                                 <p className="font-display font-black text-display-md tabular-nums mt-1" style={{ color: 'var(--m-ink)' }}>${message.offerAmount}</p>
                                 <p className="text-[12px] mt-0.5" style={{ color: 'var(--m-muted)' }}>{message.body}</p>
                                 {message.offerStatus === 'pending' && !isExpired && !fromCurrentUser && (
                                   <div className="mt-2 flex flex-wrap gap-2">
-                                    <button type="button" disabled={isActionPending} onClick={() => handleOfferResponse(message.id, 'accepted')} className="rounded-lg px-3 py-1 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50" style={{ background: 'var(--m-green)' }}>Accept</button>
-                                    <button type="button" disabled={isActionPending} onClick={() => handleOfferResponse(message.id, 'declined')} className="rounded-lg border border-red-200 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50">Decline</button>
-                                    <button type="button" disabled={isActionPending} onClick={() => { setCounteringId(message.id); setCounterAmount(String(message.offerAmount ?? '')) }} className="rounded-lg border px-3 py-1 text-xs font-semibold hover:bg-white disabled:opacity-50" style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)' }}>Counter</button>
+                                    <button type="button" disabled={isActionPending} onClick={() => handleOfferResponse(message.id, 'accepted')} className="rounded-lg px-3 py-1 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50" style={{ background: 'var(--m-green)' }}>{tr('Accept')}</button>
+                                    <button type="button" disabled={isActionPending} onClick={() => handleOfferResponse(message.id, 'declined')} className="rounded-lg border border-red-200 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50">{tr('Decline')}</button>
+                                    <button type="button" disabled={isActionPending} onClick={() => { setCounteringId(message.id); setCounterAmount(String(message.offerAmount ?? '')) }} className="rounded-lg border px-3 py-1 text-xs font-semibold hover:bg-white disabled:opacity-50" style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)' }}>{tr('Counter')}</button>
                                   </div>
                                 )}
                                 {counteringId === message.id && (
@@ -954,19 +945,19 @@ export default function MessagesPage() {
                                       className="ui-input w-24 py-1 text-xs"
                                       autoFocus
                                     />
-                                    <button type="submit" disabled={isActionPending} className="rounded-lg px-3 py-1 text-xs font-semibold text-white disabled:opacity-50" style={{ background: 'var(--m-ink)' }}>Send</button>
-                                    <button type="button" onClick={() => setCounteringId(null)} className="text-xs" style={{ color: 'var(--m-muted)' }}>Cancel</button>
+                                    <button type="submit" disabled={isActionPending} className="rounded-lg px-3 py-1 text-xs font-semibold text-white disabled:opacity-50" style={{ background: 'var(--m-ink)' }}>{tr('Send')}</button>
+                                    <button type="button" onClick={() => setCounteringId(null)} className="text-xs" style={{ color: 'var(--m-muted)' }}>{tr('Cancel')}</button>
                                   </form>
                                 )}
-                                {message.offerStatus === 'accepted' && <p className="mt-2 text-xs font-semibold text-[var(--m-green)]">✓ Offer accepted</p>}
-                                {message.offerStatus === 'declined' && <p className="mt-2 text-xs font-semibold text-red-600">✗ Offer declined</p>}
-                                {message.offerStatus === 'withdrawn' && <p className="mt-2 text-xs font-semibold text-red-600">Offer withdrawn</p>}
-                                {message.offerStatus === 'superseded' && <p className="mt-2 text-xs" style={{ color: 'var(--m-muted)' }}>Replaced by a counteroffer</p>}
-                                {message.offerStatus === 'pending' && isExpired && <p className="mt-2 text-xs" style={{ color: 'var(--m-muted)' }}>Offer expired</p>}
+                                {message.offerStatus === 'accepted' && <p className="mt-2 text-xs font-semibold text-[var(--m-green)]">{tr('✓ Offer accepted')}</p>}
+                                {message.offerStatus === 'declined' && <p className="mt-2 text-xs font-semibold text-red-600">{tr('✗ Offer declined')}</p>}
+                                {message.offerStatus === 'withdrawn' && <p className="mt-2 text-xs font-semibold text-red-600">{tr('Offer withdrawn')}</p>}
+                                {message.offerStatus === 'superseded' && <p className="mt-2 text-xs" style={{ color: 'var(--m-muted)' }}>{tr('Replaced by a counteroffer')}</p>}
+                                {message.offerStatus === 'pending' && isExpired && <p className="mt-2 text-xs" style={{ color: 'var(--m-muted)' }}>{tr('Offer expired')}</p>}
                                 {message.offerStatus === 'pending' && !isExpired && fromCurrentUser && (
                                   <div className="mt-2 flex items-center gap-3">
-                                    <p className="text-xs text-amber-700">Waiting for response…</p>
-                                    <button type="button" disabled={isActionPending} onClick={() => handleOfferResponse(message.id, 'withdrawn')} className="text-xs font-medium hover:underline disabled:opacity-50" style={{ color: 'var(--m-muted)' }}>Withdraw</button>
+                                    <p className="text-xs text-amber-700">{tr('Waiting for response…')}</p>
+                                    <button type="button" disabled={isActionPending} onClick={() => handleOfferResponse(message.id, 'withdrawn')} className="text-xs font-medium hover:underline disabled:opacity-50" style={{ color: 'var(--m-muted)' }}>{tr('Withdraw')}</button>
                                   </div>
                                 )}
                               </div>
@@ -977,11 +968,10 @@ export default function MessagesPage() {
                           return (
                             <div key={message.id} className={`max-w-[90%] ${fromCurrentUser ? 'ml-auto' : 'mr-auto'}`}>
                               <div className="rounded-2xl border bg-white p-4" style={{ borderColor: 'var(--m-green)' }}>
-                                <p className="font-mono-label text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--m-muted)' }}>
-                                  Meetup {message.meetupStatus ? `— ${message.meetupStatus}` : ''}
+                                <p className="font-mono-label text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--m-muted)' }}>{tr('Meetup ')}{message.meetupStatus ? `— ${message.meetupStatus}` : ''}
                                 </p>
                                 <p className="mt-1 text-sm font-semibold text-[var(--m-ink)]">{message.body}</p>
-                                {message.meetupZone ? <p className="mt-1 text-xs text-[var(--m-muted)]">{PICKUP_ZONE_LABELS[message.meetupZone]}</p> : null}
+                                {message.meetupZone ? <p className="mt-1 text-xs text-[var(--m-muted)]">{tr(PICKUP_ZONE_LABELS[message.meetupZone])}</p> : null}
                                 {message.meetupTime ? <p className="mt-0.5 text-xs text-[var(--m-muted)]">{new Date(message.meetupTime).toLocaleString()}</p> : null}
                               </div>
                             </div>
@@ -991,7 +981,7 @@ export default function MessagesPage() {
                           return (
                             <div key={message.id} className="flex justify-center">
                               <span className="rounded-full bg-[var(--m-soft)] px-3 py-1 text-xs font-medium" style={{ color: 'var(--m-ink)' }}>
-                                {fromCurrentUser ? 'You: ' : `${selectedConversation.peerLabel}: `}{message.body}
+                                {fromCurrentUser ? tr('You: ') : `${selectedConversation.peerLabel}: `}{message.body}
                               </span>
                             </div>
                           )
@@ -1012,7 +1002,7 @@ export default function MessagesPage() {
                             >
                               {message.body}
                             </div>
-                            <p className="mt-0.5 text-[10px]" style={{ color: 'var(--m-muted)' }}>{formatRecency(message.createdAt)}</p>
+                            <p className="mt-0.5 text-[10px]" style={{ color: 'var(--m-muted)' }}>{tr(formatRecency(message.createdAt))}</p>
                           </div>
                         )
                       })}
@@ -1040,8 +1030,7 @@ export default function MessagesPage() {
                   <div className="mt-3 space-y-2 rounded-xl border p-3" style={{ borderColor: 'var(--m-line)' }}>
                     {transaction.status === 'completed' ? (
                       <>
-                        <p className="text-xs font-semibold text-[var(--m-green)]">
-                          ✓ Transaction completed{transaction.completedAt ? ` on ${new Date(transaction.completedAt).toLocaleDateString()}` : ''}
+                        <p className="text-xs font-semibold text-[var(--m-green)]">{tr('✓ Transaction completed')}{transaction.completedAt ? ` on ${new Date(transaction.completedAt).toLocaleDateString()}` : ''}
                         </p>
                         {transaction.canReview ? <RatingForm key={transaction.id} transactionId={transaction.id} /> : null}
                       </>
@@ -1051,41 +1040,28 @@ export default function MessagesPage() {
                       <>
                         {transaction.meetupZone && transaction.meetupTime ? (
                           <div>
-                            <p className="text-xs font-semibold" style={{ color: 'var(--m-ink)' }}>
-                              Meetup {transaction.status === 'meetup_scheduled' ? 'confirmed' : 'proposed'}: {PICKUP_ZONE_LABELS[transaction.meetupZone]}
+                            <p className="text-xs font-semibold" style={{ color: 'var(--m-ink)' }}>{tr('Meetup ')}{transaction.status === 'meetup_scheduled' ? 'confirmed' : 'proposed'}: {tr(PICKUP_ZONE_LABELS[transaction.meetupZone])}
                             </p>
                             <p className="text-xs" style={{ color: 'var(--m-muted)' }}>{new Date(transaction.meetupTime).toLocaleString()}</p>
                             <div className="mt-2 flex flex-wrap gap-2">
                               {transaction.status !== 'meetup_scheduled' && transaction.meetupProposedBy === session.userId && (
-                                <span className="self-center text-xs" style={{ color: 'var(--m-muted)' }}>Waiting for them to confirm</span>
+                                <span className="self-center text-xs" style={{ color: 'var(--m-muted)' }}>{tr('Waiting for them to confirm')}</span>
                               )}
                               {transaction.status !== 'meetup_scheduled' && transaction.meetupProposedBy !== session.userId && (
-                                <button type="button" onClick={handleConfirmMeetup} className="rounded-full px-3 py-1 text-xs font-semibold text-white" style={{ background: 'var(--m-green)' }}>
-                                  Confirm
-                                </button>
+                                <button type="button" onClick={handleConfirmMeetup} className="rounded-full px-3 py-1 text-xs font-semibold text-white" style={{ background: 'var(--m-green)' }}>{tr('Confirm')}</button>
                               )}
-                              <button type="button" onClick={openMeetupPicker} className="rounded-full border px-3 py-1 text-xs font-semibold" style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)' }}>
-                                Suggest another time
-                              </button>
-                              <button type="button" onClick={handleCancelMeetup} className="rounded-full border border-red-200 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-50">
-                                Cancel
-                              </button>
+                              <button type="button" onClick={openMeetupPicker} className="rounded-full border px-3 py-1 text-xs font-semibold" style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)' }}>{tr('Suggest another time')}</button>
+                              <button type="button" onClick={handleCancelMeetup} className="rounded-full border border-red-200 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-50">{tr('Cancel')}</button>
                             </div>
                             {transaction.status === 'meetup_scheduled' && (
                               <div className="mt-2 flex gap-2">
-                                <button type="button" onClick={() => sendPresence('on_the_way')} className="rounded-full bg-[var(--m-green-soft)] px-3 py-1 text-xs font-semibold text-[var(--m-ink)]">
-                                  I&apos;m on my way
-                                </button>
-                                <button type="button" onClick={() => sendPresence('arrived')} className="rounded-full bg-[var(--m-green-soft)] px-3 py-1 text-xs font-semibold text-[var(--m-ink)]">
-                                  I&apos;m here
-                                </button>
+                                <button type="button" onClick={() => sendPresence('on_the_way')} className="rounded-full bg-[var(--m-green-soft)] px-3 py-1 text-xs font-semibold text-[var(--m-ink)]">{tr('I\'m on my way')}</button>
+                                <button type="button" onClick={() => sendPresence('arrived')} className="rounded-full bg-[var(--m-green-soft)] px-3 py-1 text-xs font-semibold text-[var(--m-ink)]">{tr('I\'m here')}</button>
                               </div>
                             )}
                           </div>
                         ) : (
-                          <button type="button" onClick={openMeetupPicker} className="rounded-full bg-[var(--m-green-soft)] px-3 py-1 text-xs font-semibold text-[var(--m-ink)]">
-                            Schedule meetup
-                          </button>
+                          <button type="button" onClick={openMeetupPicker} className="rounded-full bg-[var(--m-green-soft)] px-3 py-1 text-xs font-semibold text-[var(--m-ink)]">{tr('Schedule meetup')}</button>
                         )}
 
                         {selectedConversation.listingSellerId === currentUserId ? (
@@ -1096,24 +1072,20 @@ export default function MessagesPage() {
                               onClick={handleConfirmCompletion}
                               className="rounded-full px-3 py-1 text-xs font-semibold text-white disabled:opacity-50"
                               style={{ background: 'var(--m-ink)' }}
-                            >
-                              Mark exchange complete
-                            </button>
+                            >{tr('Mark exchange complete')}</button>
                           ) : !transaction.buyerConfirmedAt ? (
-                            <p className="text-xs" style={{ color: 'var(--m-muted)' }}>Waiting for {selectedConversation.peerLabel} to confirm…</p>
+                            <p className="text-xs" style={{ color: 'var(--m-muted)' }}>{tr('Waiting for ')}{selectedConversation.peerLabel}{tr(' to confirm…')}</p>
                           ) : null
                         ) : transaction.sellerConfirmedAt && !transaction.buyerConfirmedAt ? (
                           <div className="flex items-center gap-2">
-                            <p className="text-xs font-medium" style={{ color: 'var(--m-ink)' }}>Did you receive the item?</p>
+                            <p className="text-xs font-medium" style={{ color: 'var(--m-ink)' }}>{tr('Did you receive the item?')}</p>
                             <button
                               type="button"
                               disabled={confirmingCompletion}
                               onClick={handleConfirmCompletion}
                               className="rounded-full px-3 py-1 text-xs font-semibold text-white disabled:opacity-50"
                               style={{ background: 'var(--m-green)' }}
-                            >
-                              Confirm
-                            </button>
+                            >{tr('Confirm')}</button>
                           </div>
                         ) : null}
                         <button type="button" onClick={handleCancelSale} className="block text-xs font-semibold text-red-700 underline">
@@ -1128,7 +1100,7 @@ export default function MessagesPage() {
                   <form onSubmit={handleProposeMeetup} className="mt-3 space-y-2 rounded-xl border bg-[var(--m-soft)] p-3" style={{ borderColor: 'var(--m-line)' }}>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label htmlFor="msg-field-3" className="mb-1 block text-xs font-medium" style={{ color: 'var(--m-ink)' }}>Campus</label>
+                        <label htmlFor="msg-field-3" className="mb-1 block text-xs font-medium" style={{ color: 'var(--m-ink)' }}>{tr('Campus')}</label>
                         <select id="msg-field-3"
                           value={meetupCampus}
                           onChange={(e) => {
@@ -1139,36 +1111,34 @@ export default function MessagesPage() {
                           className="ui-input"
                         >
                           {Object.keys(CAMPUS_ZONE_MAP).map((campus) => (
-                            <option key={campus} value={campus}>{LOCATION_LABELS[campus as CampusLocation]}</option>
+                            <option key={campus} value={campus}>{tr(LOCATION_LABELS[campus as CampusLocation])}</option>
                           ))}
                         </select>
                       </div>
                       <div>
-                        <label htmlFor="msg-field-4" className="mb-1 block text-xs font-medium" style={{ color: 'var(--m-ink)' }}>Location</label>
+                        <label htmlFor="msg-field-4" className="mb-1 block text-xs font-medium" style={{ color: 'var(--m-ink)' }}>{tr('Location')}</label>
                         <select id="msg-field-4" value={meetupZone} onChange={(e) => setMeetupZone(e.target.value as PickupZone)} className="ui-input">
                           {CAMPUS_ZONE_MAP[meetupCampus].map((zone) => (
-                            <option key={zone} value={zone}>{PICKUP_ZONE_LABELS[zone as PickupZone]}</option>
+                            <option key={zone} value={zone}>{tr(PICKUP_ZONE_LABELS[zone as PickupZone])}</option>
                           ))}
                         </select>
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label htmlFor="msg-field-5" className="mb-1 block text-xs font-medium" style={{ color: 'var(--m-ink)' }}>Date</label>
+                        <label htmlFor="msg-field-5" className="mb-1 block text-xs font-medium" style={{ color: 'var(--m-ink)' }}>{tr('Date')}</label>
                         <input id="msg-field-5" type="date" value={meetupDate} onChange={(e) => setMeetupDate(e.target.value)} className="ui-input" required />
                       </div>
                       <div>
-                        <label htmlFor="msg-field-6" className="mb-1 block text-xs font-medium" style={{ color: 'var(--m-ink)' }}>Time</label>
+                        <label htmlFor="msg-field-6" className="mb-1 block text-xs font-medium" style={{ color: 'var(--m-ink)' }}>{tr('Time')}</label>
                         <input id="msg-field-6" type="time" value={meetupTimeInput} onChange={(e) => setMeetupTimeInput(e.target.value)} className="ui-input" required />
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
                       <button type="submit" disabled={schedulingMeetup} className="ui-btn-primary">
-                        {schedulingMeetup ? 'Proposing…' : 'Propose meetup'}
+                        {schedulingMeetup ? tr('Proposing…') : tr('Propose meetup')}
                       </button>
-                      <button type="button" onClick={() => setShowMeetupPicker(false)} className="text-xs" style={{ color: 'var(--m-muted)' }}>
-                        Cancel
-                      </button>
+                      <button type="button" onClick={() => setShowMeetupPicker(false)} className="text-xs" style={{ color: 'var(--m-muted)' }}>{tr('Cancel')}</button>
                     </div>
                   </form>
                 ) : null}
@@ -1182,10 +1152,10 @@ export default function MessagesPage() {
                   }}
                 >
                   <input
-                    aria-label="Message"
+                    aria-label={tr('Message')}
                     value={draft}
                     onChange={(event) => setDraft(event.target.value)}
-                    placeholder="Message about availability, meetup, or price..."
+                    placeholder={tr('Message about availability, meetup, or price...')}
                     className="flex-1 rounded-full border px-4 py-2.5 text-[13px] outline-none"
                     style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)' }}
                   />
@@ -1194,12 +1164,10 @@ export default function MessagesPage() {
                     disabled={sending || !draft.trim()}
                     className="rounded-full px-4 py-2.5 text-[13px] font-bold text-white disabled:opacity-50"
                     style={{ background: 'var(--m-pop)' }}
-                  >
-                    Send
-                  </button>
+                  >{tr('Send')}</button>
                 </form>
                 {sendError ? (
-                  <p className="mt-2 text-xs text-red-600">{sendError}</p>
+                  <p className="mt-2 text-xs text-red-600">{tr(sendError)}</p>
                 ) : null}
               </>
             ) : (
@@ -1207,7 +1175,7 @@ export default function MessagesPage() {
                 <svg viewBox="0 0 24 24" className="h-10 w-10 mb-3" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round">
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                 </svg>
-                <p className="text-sm font-medium">Select a conversation to read it</p>
+                <p className="text-sm font-medium">{tr('Select a conversation to read it')}</p>
               </div>
             )}
           </section>

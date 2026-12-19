@@ -5,7 +5,7 @@ import { getSupabaseClient } from '@/lib/supabase/client'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 
 export default function ResetPasswordPage() {
-  const { t } = useLocale()
+  const { t, tr } = useLocale()
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [error, setError] = useState('')
@@ -106,7 +106,7 @@ export default function ResetPasswordPage() {
             <label className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{t('reset.confirm')}</label>
             <input type="password" required minLength={6} value={confirm} onChange={e => setConfirm(e.target.value)} placeholder={t('reset.repeat')} className="ui-input" />
           </div>
-          {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+          {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{tr(error)}</p> : null}
           <button type="submit" disabled={submitting} className="ui-btn-primary w-full">
             {submitting ? t('reset.saving') : t('reset.submit')}
           </button>

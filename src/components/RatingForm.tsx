@@ -1,5 +1,6 @@
 'use client'
 
+import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { useState } from 'react'
 import { RATING_TAGS, RATING_TAG_LABELS, RatingTag } from '@/lib/types'
 
@@ -9,6 +10,7 @@ interface RatingFormProps {
 }
 
 export function RatingForm({ transactionId, onSuccess }: RatingFormProps) {
+  const { tr } = useLocale()
   const [score, setScore] = useState<1 | -1 | null>(null)
   const [selectedTags, setSelectedTags] = useState<RatingTag[]>([])
   const [submitting, setSubmitting] = useState(false)
@@ -51,15 +53,15 @@ export function RatingForm({ transactionId, onSuccess }: RatingFormProps) {
   if (done) {
     return (
       <div className="rounded-xl border border-[var(--m-green)]/30 bg-[var(--m-green-soft)] p-4 text-center">
-        <p className="text-sm font-medium text-[var(--m-green)]">Thanks for your feedback!</p>
-        <p className="mt-1 text-xs text-[var(--m-muted)]">Your rating helps the Mason Market community.</p>
+        <p className="text-sm font-medium text-[var(--m-green)]">{tr('Thanks for your feedback!')}</p>
+        <p className="mt-1 text-xs text-[var(--m-muted)]">{tr('Your rating helps the Mason Market community.')}</p>
       </div>
     )
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-[var(--m-line)] bg-[var(--m-soft)] p-4">
-      <p className="text-sm font-semibold text-[var(--m-ink)]">Rate this trade</p>
+      <p className="text-sm font-semibold text-[var(--m-ink)]">{tr('Rate this trade')}</p>
       <div className="flex gap-3">
         <button
           type="button"
@@ -69,9 +71,7 @@ export function RatingForm({ transactionId, onSuccess }: RatingFormProps) {
               ? 'border-[var(--m-green)] bg-[var(--m-green-soft)] text-[var(--m-green)]'
               : 'border-[var(--m-line)] bg-white text-[var(--m-ink)] hover:border-[var(--m-ink)]'
           }`}
-        >
-          👍 Good
-        </button>
+        >{tr('👍 Good')}</button>
         <button
           type="button"
           onClick={() => setScore(-1)}
@@ -80,12 +80,10 @@ export function RatingForm({ transactionId, onSuccess }: RatingFormProps) {
               ? 'border-red-300 bg-red-50 text-red-700'
               : 'border-[var(--m-line)] bg-white text-[var(--m-ink)] hover:border-[var(--m-ink)]'
           }`}
-        >
-          👎 Bad
-        </button>
+        >{tr('👎 Bad')}</button>
       </div>
       <div>
-        <p className="mb-2 text-xs font-medium text-[var(--m-muted)]">What stood out? (optional)</p>
+        <p className="mb-2 text-xs font-medium text-[var(--m-muted)]">{tr('What stood out? (optional)')}</p>
         <div className="flex flex-wrap gap-2">
           {RATING_TAGS.map((tag) => (
             <button
@@ -98,14 +96,14 @@ export function RatingForm({ transactionId, onSuccess }: RatingFormProps) {
                   : 'border-[var(--m-line)] bg-white text-[var(--m-muted)] hover:border-[var(--m-ink)]'
               }`}
             >
-              {RATING_TAG_LABELS[tag]}
+              {tr(RATING_TAG_LABELS[tag])}
             </button>
           ))}
         </div>
       </div>
-      {feedback ? <p className="text-xs text-red-600">{feedback}</p> : null}
+      {feedback ? <p className="text-xs text-red-600">{tr(feedback)}</p> : null}
       <button type="submit" disabled={submitting} className="ui-btn-primary w-full">
-        {submitting ? 'Submitting…' : 'Submit rating'}
+        {submitting ? tr('Submitting…') : tr('Submit rating')}
       </button>
     </form>
   )
