@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { DEV_ADMIN_EMAILS } from '@/lib/auth/devAdmin'
 import { getSupabaseClient } from '@/lib/supabase/client'
 import { friendlyAuthError } from '@/lib/auth/authErrors'
 import { sanitizeRedirectPath } from '@/lib/validators'
@@ -104,26 +103,6 @@ export default function SignInPage() {
             {submitting ? t('signin.submitting') : t('signin.submit')}
           </button>
         </form>
-
-        {process.env.NODE_ENV !== 'production' ? (
-          <div className="mt-4 rounded-lg border px-3 py-3 text-xs" style={{ borderColor: 'var(--m-line)', background: 'var(--m-soft)', color: 'var(--m-muted)' }}>
-            <p className="font-semibold" style={{ color: 'var(--m-ink)' }}>Dev quick-fill</p>
-            <p className="mt-1">Click to fill the email field:</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {DEV_ADMIN_EMAILS.map((adminEmail) => (
-                <button
-                  key={adminEmail}
-                  type="button"
-                  onClick={() => setEmail(adminEmail)}
-                  className="rounded-full border px-2.5 py-1 font-medium bg-white"
-                  style={{ borderColor: 'var(--m-line)', color: 'var(--m-ink)' }}
-                >
-                  {adminEmail}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : null}
 
         <p className="mt-4 text-sm" style={{ color: 'var(--m-muted)' }}>
           {t('signin.noAccount')}{' '}
