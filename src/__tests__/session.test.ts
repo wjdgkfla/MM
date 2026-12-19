@@ -78,15 +78,15 @@ describe('Session HMAC — encode + decode round-trip', () => {
     expect(decodeSession(tokenWithWrongSecret)).toBeNull()
   })
 
-  it('rejects a session issued more than 14 days ago', () => {
-    const old = new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString()
+  it('rejects a session issued more than 30 days ago', () => {
+    const old = new Date(Date.now() - 31 * 24 * 60 * 60 * 1000).toISOString()
     const expired = { ...BASE_SESSION, issuedAt: old }
     const token = encodeSession(expired)
     expect(decodeSession(token)).toBeNull()
   })
 
-  it('accepts a session issued exactly 13 days ago', () => {
-    const recent = new Date(Date.now() - 13 * 24 * 60 * 60 * 1000).toISOString()
+  it('accepts a session issued 29 days ago', () => {
+    const recent = new Date(Date.now() - 29 * 24 * 60 * 60 * 1000).toISOString()
     const session = { ...BASE_SESSION, issuedAt: recent }
     const token = encodeSession(session)
     expect(decodeSession(token)).not.toBeNull()

@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useAuthSession } from '@/lib/auth/useAuthSession'
 import { useUnreadMessages } from '@/lib/useUnreadMessages'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 
@@ -17,6 +18,7 @@ export function MobileTabBar() {
   const pathname = usePathname()
   const { t, tr } = useLocale()
   const hasUnread = useUnreadMessages()
+  const { session } = useAuthSession()
 
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href))
 
@@ -36,11 +38,13 @@ export function MobileTabBar() {
       style={{ borderColor: 'var(--m-line)', paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       {tabs.map((tab) => {
-        const active = isActive(tab.href)
+        // Signed out, '/' is the landing page, so Browse goes to the listings.
+        const href = tab.href === '/' && !session ? '/browse' : tab.href
+        const active = isActive(href)
         return (
           <Link
             key={tab.href}
-            href={tab.href}
+            href={href}
             className="flex flex-1 flex-col items-center justify-center gap-0.5"
             style={{ color: active ? 'var(--m-ink)' : 'var(--m-muted)' }}
           >

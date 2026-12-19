@@ -214,13 +214,22 @@ export function Header() {
               </div>
             </>
           ) : (
-            <Link
-              href="/sign-in?redirect=/"
-              className="flex h-10 items-center rounded-full px-4 text-[13px] font-bold text-white transition-opacity hover:opacity-90"
-              style={{ background: 'var(--m-pop)' }}
-            >
-              {t('header.signIn')}
-            </Link>
+            <>
+              <Link
+                href="/sign-in?redirect=/"
+                className="flex h-10 shrink-0 items-center rounded-full px-3 text-[13px] font-bold transition-colors hover:bg-[var(--m-soft)]"
+                style={{ color: 'var(--m-ink)' }}
+              >
+                {t('header.signIn')}
+              </Link>
+              <Link
+                href="/sign-up?redirect=/"
+                className="flex h-10 shrink-0 items-center rounded-full px-4 text-[13px] font-bold text-white transition-opacity hover:opacity-90"
+                style={{ background: 'var(--m-green)' }}
+              >
+                {t('header.signUp')}
+              </Link>
+            </>
           )}
 
           {/* Language toggle */}

@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from 'crypto'
+import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 import { AUTH_COOKIE_NAME } from '@/lib/auth/constants'
 import { AuthSession } from '@/lib/auth/types'
@@ -40,7 +41,7 @@ export function encodeSession(session: AuthSession): string {
   return `${payload}.${sig}`
 }
 
-const SESSION_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000 // 14 days
+const SESSION_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000 // 30 days
 
 export function decodeSession(raw: string | undefined): AuthSession | null {
   if (!raw) return null
@@ -99,7 +100,15 @@ export function decodeSession(raw: string | undefined): AuthSession | null {
 // password reset bumps that row, which invalidates every previously-issued
 // cookie for that user on their very next request, not just new sign-ins.
 export async function getSessionFromRequest(request: NextRequest): Promise<AuthSession | null> {
-  const raw = request.cookies.get(AUTH_COOKIE_NAME)?.value
+  return sessionFromCookie(request.cookies.get(AUTH_COOKIE_NAME)?.value)
+}
+
+/** Same check for server pages, which have no request object. */
+export async function getServerSession(): Promise<AuthSession | null> {
+  return sessionFromCookie((await cookies()).get(AUTH_COOKIE_NAME)?.value)
+}
+
+async function sessionFromCookie(raw: string | undefined): Promise<AuthSession | null> {
   const session = decodeSession(raw)
   if (!session) return null
 
@@ -117,10 +126,10 @@ export function setSessionCookie(response: NextResponse, session: AuthSession) {
     name: AUTH_COOKIE_NAME,
     value: encodeSession(session),
     httpOnly: true,
-    sameSite: 'strict',
+    sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
     path: '/',
-    maxAge: 60 * 60 * 24 * 14,
+    maxAge: 60 * 60 * 24 * 30,
   })
 }
 
@@ -129,7 +138,7 @@ export function clearSessionCookie(response: NextResponse) {
     name: AUTH_COOKIE_NAME,
     value: '',
     httpOnly: true,
-    sameSite: 'strict',
+    sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
     path: '/',
     maxAge: 0,

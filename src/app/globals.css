@@ -184,3 +184,9 @@ textarea:focus-visible {
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   .tabular-nums { font-variant-numeric: tabular-nums; }
 }
+
+/* Logged-out home: the sample chat appears one message at a time. */
+@media (prefers-reduced-motion: no-preference) {
+  .chat-pop { animation: chat-pop 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  @keyframes chat-pop { from { opacity: 0; transform: translateY(10px); } }
+}

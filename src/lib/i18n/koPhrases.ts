@@ -1,6 +1,27 @@
 // Korean for English UI text that has no translation key, looked up by the English itself.
 // "{}" matches any value (a name, a count), so composed messages translate too.
 const PHRASES = `
+Sign up with GMU email|GMU 이메일로 가입하기
+Continue as guest|게스트로 계속하기
+Take a look around|한번 둘러보세요
+Anyone can view the listings. To message a seller or post something, sign up or log in.|게시글은 누구나 볼 수 있어요. 메시지를 보내거나 글을 올리려면 가입하거나 로그인하세요.
+Is this still available?|"아직 있어요?"
+That’s all it takes.|한마디면 돼요
+Message another GMU student, agree on a time, and meet on campus.|GMU 학생끼리 메시지로 약속하고, 캠퍼스에서 만나 거래해요.
+Example chat|예시 대화입니다
+Graphing calculator|공학용 계산기
+Hi, is it still available?|안녕하세요, 아직 있어요?
+Yes! I used it for MATH 113.|네 있어요! MATH 113 때 썼던 거예요.
+Could we meet at the Johnson Center at 3 today?|오늘 3시에 Johnson Center 괜찮으세요?
+Sounds good. See you at the front entrance.|좋아요. 1층 입구에서 봬요.
+What is Mason Market?|Mason Market은 뭐예요?
+A secondhand marketplace for George Mason students. Buy, sell or give away textbooks, electronics, furniture and clothes, and post apartment subleases.|조지메이슨 학생끼리 쓰는 중고 장터예요. 교재, 전자기기, 가구, 옷을 사고팔거나 나눠 주고, 아파트 서블렛도 올려요.
+GMU students only|GMU 학생만 들어와요
+You need to verify a @gmu.edu or @masonlive.gmu.edu email to join.|가입하려면 @gmu.edu 또는 @masonlive.gmu.edu 이메일 인증이 필요해요.
+Meet around campus|캠퍼스에서 만나요
+Pick a Fairfax, Arlington or Sci-Tech building as your meeting spot, or type your own.|Fairfax, Arlington, Sci-Tech 건물 중에서 만날 곳을 고르거나 직접 적어요.
+Pass on your room too|방도 넘길 수 있어요
+List your apartment contract as a sublease.|아파트 계약은 서블렛으로 올려요.
 Something went wrong|문제가 발생했습니다
 An unexpected error occurred. Try refreshing the page or going back to the feed.|예상치 못한 오류가 발생했습니다. 새로고침하거나 홈으로 돌아가 주세요.
 Error ID:|오류 ID:

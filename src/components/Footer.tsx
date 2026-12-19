@@ -16,7 +16,7 @@ export function Footer() {
           </div>
 
           <nav className="hidden flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-[var(--m-muted)] sm:flex">
-            <Link href="/" className="hover:text-[var(--m-green)]">{tr('Browse')}</Link>
+            <Link href="/browse" className="hover:text-[var(--m-green)]">{tr('Browse')}</Link>
             <Link href="/sell" className="hover:text-[var(--m-green)]">{tr('Sell')}</Link>
             <Link href="/saved" className="hover:text-[var(--m-green)]">{tr('Saved')}</Link>
             <Link href="/messages" className="hover:text-[var(--m-green)]">{tr('Messages')}</Link>
