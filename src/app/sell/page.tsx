@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Category, Condition, CampusLocation, PickupZone, ListingKind, formatPrice } from '@/lib/types'
-import { CATEGORY_LABELS, CONDITION_LABELS, LOCATION_LABELS, PICKUP_ZONE_LABELS } from '@/lib/types'
+import { CATEGORY_LABELS, CONDITION_LABELS, LOCATION_LABELS, PICKUP_ZONE_LABELS, CAMPUS_ZONE_MAP, zoneFor } from '@/lib/types'
 import { useAuthSession } from '@/lib/auth/useAuthSession'
 import { AuthRequiredCard } from '@/components/AuthRequiredCard'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
@@ -66,6 +66,9 @@ export default function SellPage() {
     const params = new URLSearchParams(window.location.search)
     const kind = params.get('kind')
     const q = params.get('q')
+    if (params.get('category') === 'sublease') {
+      setForm(prev => ({ ...prev, category: 'sublease', pickupZone: 'custom' }))
+    }
     if (kind === 'wanted' || kind === 'sell') {
       setForm(prev => ({ ...prev, listingKind: kind as ListingKind }))
     }
@@ -151,7 +154,7 @@ export default function SellPage() {
       return 'At least 1 photo is required for selling listings.'
     if (form.title.trim().length < 5) return 'Title should be at least 5 characters.'
     if (form.description.trim().length < 15) return 'Description should be at least 15 characters.'
-    if (form.pickupNotes.trim().length < 6) return 'Pickup notes should be at least 6 characters.'
+    if (form.pickupNotes.trim().length < (form.pickupZone === 'custom' ? 3 : 6)) return 'Pickup notes should be at least 6 characters.'
     const price = Number(form.price)
     if (!Number.isFinite(price) || price < 0 || price > 50_000) return 'Price must be between $0 and $50,000.'
     if (form.category === 'textbooks' && form.courseCode.trim().length > 0 && form.courseCode.trim().length < 3) {
@@ -272,7 +275,10 @@ export default function SellPage() {
                       if (saved) {
                         const parsed = JSON.parse(saved)
                         const draftForm = parsed?.form || parsed
-                        setForm(prev => ({ ...prev, ...draftForm }))
+                        setForm(prev => {
+                          const next = { ...prev, ...draftForm }
+                          return { ...next, pickupZone: zoneFor(next.campusLocation, next.pickupZone) }
+                        })
                       }
                     } catch {}
                     setShowDraftBanner(false)
@@ -413,7 +419,11 @@ export default function SellPage() {
                       <label htmlFor="sell-field-4" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{tr('Category *')}</label>
                       <select id="sell-field-4"
                         value={form.category}
-                        onChange={(e) => setForm({ ...form, category: e.target.value as Category })}
+                        onChange={(e) => {
+                          const category = e.target.value as Category
+                          // A sublease is at an apartment, not a campus building.
+                          setForm({ ...form, category, pickupZone: category === 'sublease' ? 'custom' : form.pickupZone })
+                        }}
                         className="ui-input"
                       >
                         {(Object.keys(CATEGORY_LABELS) as Category[]).map((cat) => (
@@ -551,7 +561,10 @@ export default function SellPage() {
                       <label htmlFor="sell-field-12" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{tr('Campus *')}</label>
                       <select id="sell-field-12"
                         value={form.campusLocation}
-                        onChange={(e) => setForm({ ...form, campusLocation: e.target.value as CampusLocation })}
+                        onChange={(e) => {
+                          const campus = e.target.value as CampusLocation
+                          setForm({ ...form, campusLocation: campus, pickupZone: zoneFor(campus, form.pickupZone) })
+                        }}
                         className="ui-input"
                       >
                         {(Object.keys(LOCATION_LABELS) as CampusLocation[]).map((loc) => (
@@ -563,13 +576,13 @@ export default function SellPage() {
                     </div>
 
                     <div>
-                      <label htmlFor="sell-field-13" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{form.category === 'sublease' ? tr('Location *') : tr('Pickup zone *')}</label>
+                      <label htmlFor="sell-field-13" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{form.category === 'sublease' ? tr('Location *') : tr('Building *')}</label>
                       <select id="sell-field-13"
                         value={form.pickupZone}
                         onChange={(e) => setForm({ ...form, pickupZone: e.target.value as PickupZone })}
                         className="ui-input"
                       >
-                        {(Object.keys(PICKUP_ZONE_LABELS) as PickupZone[]).map((zone) => (
+                        {CAMPUS_ZONE_MAP[form.campusLocation].map((zone) => (
                           <option key={zone} value={zone}>
                             {tr(PICKUP_ZONE_LABELS[zone])}
                           </option>
@@ -580,14 +593,14 @@ export default function SellPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="sell-field-14" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{form.category === 'sublease' ? tr('Neighborhood *') : tr('Pickup notes *')}</label>
+                  <label htmlFor="sell-field-14" className="block text-sm font-medium mb-2" style={{ color: 'var(--m-ink)' }}>{form.pickupZone === 'custom' ? (form.category === 'sublease' ? tr('Apartment or complex *') : tr('Your pickup place *')) : form.category === 'sublease' ? tr('Neighborhood *') : tr('Pickup notes *')}</label>
                   <textarea id="sell-field-14"
                     required
                     rows={3}
                     maxLength={300}
                     value={form.pickupNotes}
                     onChange={(e) => setForm({ ...form, pickupNotes: e.target.value })}
-                    placeholder={form.category === 'sublease' ? tr('Neighborhood or complex, not your unit number') : tr('e.g. Johnson Center lobby near the info desk, weekdays after 2pm')}
+                    placeholder={form.category === 'sublease' ? tr('Neighborhood or complex, not your unit number') : form.pickupZone === 'custom' ? tr('e.g. Starbucks on University Drive, weekdays after 5pm') : tr('e.g. Johnson Center lobby near the info desk, weekdays after 2pm')}
                     className="ui-input resize-none"
                   />
                   <p className="mt-1 text-right text-xs" style={{ color: 'var(--m-muted)' }}>{form.pickupNotes.length}/300</p>

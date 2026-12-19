@@ -13,7 +13,7 @@ import {
   CATEGORY_LABELS,
   CONDITION_LABELS,
   LOCATION_LABELS,
-  PICKUP_ZONE_LABELS,
+  placeLabel,
   Listing,
   REPORT_REASON_LABELS,
   ReportReason,
@@ -336,16 +336,17 @@ export default function ItemPageClient() {
                 )
 
   return (
-    <div className="max-w-content mx-auto px-4 py-8 pb-28 lg:pb-8">
+    <div className="max-w-content mx-auto px-4 py-8 pb-28 lg:max-w-wide lg:px-6 lg:pb-8 lg:pt-5">
       <Link href="/" className="mb-6 inline-flex items-center gap-1 text-sm text-[var(--m-muted)] hover:text-[var(--m-green)]">
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>{tr('Back to Mason Market')}</Link>
 
-      <div className="grid gap-6 lg:grid-cols-[1.15fr_400px] lg:gap-10">
-        <section>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_auto_1fr] lg:gap-x-8 lg:gap-y-5">
+        <section className="min-w-0 lg:sticky lg:top-[88px] lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:self-start">
           <ListingPhotoGallery images={gallery} title={listing.title} coverImageUrl={listing.coverImageUrl} />
 
-          <div className="mt-6 space-y-5">
-            <div>
+        </section>
+
+            <div className="lg:col-start-2 lg:row-start-1">
               <h1 className="font-display text-display-sm font-black leading-tight" style={{ color: 'var(--m-ink)' }}>
                 {listing.title}
               </h1>
@@ -358,6 +359,7 @@ export default function ItemPageClient() {
               </div>
             </div>
 
+          <div className="min-w-0 space-y-5 lg:col-start-2 lg:row-start-3">
             <div className="ui-surface p-5 sm:p-6">
               <h2 className="text-base font-semibold text-[var(--m-ink)]">{tr('Item details')}</h2>
               <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[var(--m-ink)]">{listing.description}</p>
@@ -506,10 +508,9 @@ export default function ItemPageClient() {
               </div>
             ) : null}
           </div>
-        </section>
 
-        <section>
-          <div className="sticky top-[88px] space-y-3">
+        <section className="min-w-0 lg:col-start-2 lg:row-start-2">
+          <div className="space-y-3">
             <div className="rounded-[var(--r-lg)] border bg-white p-6" style={{ borderColor: 'var(--m-line)' }}>
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <StatusBadge status={listing.status} />
@@ -540,10 +541,10 @@ export default function ItemPageClient() {
               <div className="mt-4 flex flex-wrap gap-2">
                 <span
                   className="inline-flex items-center gap-1.5 rounded-full bg-[var(--m-soft)] px-2.5 py-1 text-xs font-medium text-[var(--m-ink)]"
-                  title={`${LOCATION_LABELS[listing.campusLocation]} - ${PICKUP_ZONE_LABELS[listing.pickupZone]}`}
+                  title={`${LOCATION_LABELS[listing.campusLocation]} - ${placeLabel(listing.pickupZone, listing.pickupNotes)}`}
                 >
                   <svg viewBox="0 0 24 24" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 22s7-7.5 7-13a7 7 0 0 0-14 0c0 5.5 7 13 7 13Z"/><circle cx="12" cy="9" r="2.5"/></svg>
-                  {tr(LOCATION_LABELS[listing.campusLocation])} · {tr(PICKUP_ZONE_LABELS[listing.pickupZone])}
+                  {tr(LOCATION_LABELS[listing.campusLocation])} · {listing.pickupZone === 'custom' ? listing.pickupNotes : tr(placeLabel(listing.pickupZone))}
                 </span>
                 <span
                   className="inline-flex items-center gap-1.5 rounded-full bg-[var(--m-soft)] px-2.5 py-1 text-xs font-medium text-[var(--m-ink)]"
@@ -552,13 +553,19 @@ export default function ItemPageClient() {
                   <svg viewBox="0 0 24 24" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>{tr('Posted ')}{tr(formatRecency(listing.createdAt))}
                 </span>
               </div>
-              {listing.pickupNotes ? (
-                <p className="mt-2 text-sm text-[var(--m-muted)]">{listing.pickupNotes}</p>
-              ) : null}
               <div className="mt-3">
                 <TrustCues listing={listing} />
               </div>
 
+              <div className="mt-4 rounded-2xl border p-3" style={{ borderColor: 'var(--m-line)' }}>
+                {!isOwnListing && !isSoldListing && (
+                  <>
+                    <p className="text-sm font-bold text-[var(--m-ink)]">{t('item.messageSeller')}</p>
+                    <p className="my-2 rounded-xl bg-[var(--m-soft)] px-3 py-2.5 text-sm text-[var(--m-ink)]">{tr('Hi, is this still available?')}</p>
+                  </>
+                )}
+                {primaryCta}
+              </div>
               <div className="mt-5 grid grid-cols-1 gap-3">
                 <button
                   type="button"
@@ -598,7 +605,6 @@ export default function ItemPageClient() {
                   }}
                   className="ui-btn-secondary"
                 >{tr('Share')}</button>
-                {primaryCta}
               </div>
               {!isSoldListing && !isOwnListing && session ? (
                 <div className="mt-2 flex gap-2">
@@ -625,8 +631,8 @@ export default function ItemPageClient() {
 
             <div className="rounded-[var(--r-lg)] p-5 text-white relative overflow-hidden" style={{ background: 'var(--m-green)' }}>
               <p className="font-mono-label text-[10px] uppercase tracking-[0.16em] opacity-80">{isSublease ? tr('Location') : tr('Pickup zone')}</p>
-              <p className="font-display text-display-xs font-black mt-0.5">{tr(PICKUP_ZONE_LABELS[listing.pickupZone])}</p>
-              <p className="text-[12px] opacity-90 mt-1">{listing.pickupNotes}</p>
+              <p className="font-display text-display-xs font-black mt-0.5">{listing.pickupZone === 'custom' ? listing.pickupNotes : tr(placeLabel(listing.pickupZone))}</p>
+              {listing.pickupZone !== 'custom' && <p className="text-[12px] opacity-90 mt-1">{listing.pickupNotes}</p>}
             </div>
 
             {isOwnListing ? (

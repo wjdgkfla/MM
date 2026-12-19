@@ -9,6 +9,8 @@ import {
   CONDITION_LABELS,
   LOCATION_LABELS,
   PICKUP_ZONE_LABELS,
+  CAMPUS_ZONE_MAP,
+  zoneFor,
   CampusLocation,
   Category,
   Condition,
@@ -105,7 +107,7 @@ export default function EditListingPage() {
           condition: listingData.condition,
           description: listingData.description,
           campusLocation: listingData.campusLocation,
-          pickupZone: listingData.pickupZone,
+          pickupZone: zoneFor(listingData.campusLocation, listingData.pickupZone),
           pickupNotes: listingData.pickupNotes,
           courseCode: listingData.courseCode || '',
           professorName: listingData.professorName || '',
@@ -130,7 +132,7 @@ export default function EditListingPage() {
     if (form.listingKind === 'sell' && images.length === 0) return 'At least 1 photo is required.'
     if (form.title.trim().length < 5) return 'Title should be at least 5 characters.'
     if (form.description.trim().length < 15) return 'Description should be at least 15 characters.'
-    if (form.pickupNotes.trim().length < 6) return 'Pickup notes should be at least 6 characters.'
+    if (form.pickupNotes.trim().length < (form.pickupZone === 'custom' ? 3 : 6)) return 'Pickup notes should be at least 6 characters.'
 
     const price = Number(form.price)
     if (!Number.isFinite(price) || price < 0 || price > 50_000) return 'Price must be between $0 and $50,000.'
@@ -470,7 +472,10 @@ export default function EditListingPage() {
             <label className="block text-sm font-medium mb-2">{tr('Campus *')}</label>
             <select
               value={form.campusLocation}
-              onChange={(e) => setForm({ ...form, campusLocation: e.target.value as CampusLocation })}
+              onChange={(e) => {
+                const campus = e.target.value as CampusLocation
+                setForm({ ...form, campusLocation: campus, pickupZone: zoneFor(campus, form.pickupZone) })
+              }}
               className="ui-input"
             >
               {(Object.keys(LOCATION_LABELS) as CampusLocation[]).map((loc) => (
@@ -482,13 +487,13 @@ export default function EditListingPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">{form.category === 'sublease' ? tr('Location *') : tr('Pickup zone *')}</label>
+            <label className="block text-sm font-medium mb-2">{form.category === 'sublease' ? tr('Location *') : tr('Building *')}</label>
             <select
               value={form.pickupZone}
               onChange={(e) => setForm({ ...form, pickupZone: e.target.value as PickupZone })}
               className="ui-input"
             >
-              {(Object.keys(PICKUP_ZONE_LABELS) as PickupZone[]).map((zone) => (
+              {CAMPUS_ZONE_MAP[form.campusLocation].map((zone) => (
                 <option key={zone} value={zone}>
                   {tr(PICKUP_ZONE_LABELS[zone])}
                 </option>
@@ -498,7 +503,7 @@ export default function EditListingPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-2">{form.category === 'sublease' ? tr('Neighborhood *') : tr('Pickup notes *')}</label>
+          <label className="block text-sm font-medium mb-2">{form.pickupZone === 'custom' ? (form.category === 'sublease' ? tr('Apartment or complex *') : tr('Your pickup place *')) : form.category === 'sublease' ? tr('Neighborhood *') : tr('Pickup notes *')}</label>
           <textarea
             required
             rows={3}

@@ -12,7 +12,7 @@ export function trustBadgeLabel(trustBadge: TrustBadge) {
 }
 
 export function isCampusMeetupRecommended(pickupZone: PickupZone) {
-  return pickupZone !== 'off-campus-fairfax'
+  return !pickupZone.startsWith('off-campus') && pickupZone !== 'custom'
 }
 
 export function meetupCue(pickupZone: PickupZone) {

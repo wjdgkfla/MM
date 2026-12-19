@@ -129,7 +129,7 @@ export default function SavedPage() {
       ) : null}
 
       {loading ? (
-        <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-1 divide-y divide-[var(--m-line)] sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 sm:divide-y-0 lg:grid-cols-4">
           {[...Array(8)].map((_, index) => (
             <div key={index} className="aspect-square rounded-2xl bg-[var(--m-soft)] animate-pulse" />
           ))}
@@ -165,7 +165,7 @@ export default function SavedPage() {
             {t('saved.unavailable', { count: savedIds.length - savedListings.length })}
           </p>
         ) : null}
-        <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-1 divide-y divide-[var(--m-line)] sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 sm:divide-y-0 lg:grid-cols-4">
           {savedListings.map((listing) => (
             <ListingCard
               key={listing.id}

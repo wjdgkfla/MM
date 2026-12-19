@@ -35,7 +35,7 @@ export function SubNavRail({
 
   const cats: Array<{ id: Category | null; label: string }> = [
     { id: null, label: t('nav.all') },
-    ...CATEGORIES.filter(c => (categoryCounts[c] || 0) > 0).map(c => ({ id: c, label: CATEGORY_LABELS[c] })),
+    ...CATEGORIES.filter(c => c === 'sublease' || (categoryCounts[c] || 0) > 0).map(c => ({ id: c, label: CATEGORY_LABELS[c] })),
   ]
 
   return (
@@ -45,7 +45,7 @@ export function SubNavRail({
     >
       <div className="mx-auto flex max-w-wide flex-col gap-2 px-6 py-2 sm:h-[54px] sm:flex-row sm:items-center sm:gap-3 sm:py-0">
         {/* Category pills — horizontally scrollable */}
-        <div className="flex flex-1 items-center gap-2 overflow-x-auto" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+        <div className="flex flex-1 items-center gap-2 overflow-x-auto lg:invisible" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
           {cats.map(c => {
             const active = category === c.id
             return (

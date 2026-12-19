@@ -118,6 +118,11 @@ describe('normalizeListingInput — campus / zone pairing', () => {
     expect(result.error).toMatch(/pickup zone/i)
   })
 
+  it('accepts a custom pickup place with a short name on any campus', () => {
+    const result = normalizeListingInput({ ...VALID_BASE, campusLocation: 'arlington', pickupZone: 'custom', pickupNotes: 'Flats' })
+    expect(result.ok).toBe(true)
+  })
+
   it('accepts a zone that belongs to the campus', () => {
     const result = normalizeListingInput({
       ...VALID_BASE,

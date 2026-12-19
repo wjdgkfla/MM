@@ -279,6 +279,22 @@ function HomeContent() {
     else setFilters(prev => ({ ...prev, [key]: '' }))
   }
 
+  const selectCategory = (c: Category | null) => {
+    setCategory(c)
+    setCursor(null)
+    const p = new URLSearchParams(searchParams.toString())
+    if (c) p.set('category', c); else p.delete('category')
+    router.replace(`/?${p.toString()}`)
+  }
+
+  const selectCampus = (campusLocation: CampusLocation | '') => {
+    setFilters((prev) => ({ ...prev, campusLocation, pickupZone: '' }))
+    const p = new URLSearchParams(searchParams.toString())
+    if (campusLocation) p.set('campusLocation', campusLocation); else p.delete('campusLocation')
+    p.delete('pickupZone')
+    router.replace(`/?${p.toString()}`, { scroll: false })
+  }
+
   const filterCount = countFilters(filters)
   const hasAnyFilter = !!search || !!category || filterCount > 0
 
@@ -308,13 +324,7 @@ function HomeContent() {
 
       <SubNavRail
         category={category}
-        onCategoryChange={c => {
-          setCategory(c)
-          setCursor(null)
-          const p = new URLSearchParams(searchParams.toString())
-          if (c) p.set('category', c); else p.delete('category')
-          router.replace(`/?${p.toString()}`)
-        }}
+        onCategoryChange={selectCategory}
         sort={sort}
         onSortChange={s => { setSort(s); setCursor(null) }}
         filterCount={filterCount}
@@ -328,14 +338,55 @@ function HomeContent() {
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         filters={filters}
-        onChange={partial => setFilters(prev => ({ ...prev, ...partial }))}
+        onChange={partial => {
+          if (partial.campusLocation !== undefined) selectCampus(partial.campusLocation)
+          else setFilters(prev => ({ ...prev, ...partial }))
+        }}
         onReset={() => setFilters(EMPTY_FILTERS)}
         totalCount={listings.length}
         loading={loading}
+        subleaseOnly={category === 'sublease'}
+        onSubleaseToggle={() => selectCategory(category === 'sublease' ? null : 'sublease')}
       />
 
       <main>
-        <div id="listings-anchor" className="mx-auto w-full max-w-wide px-6 pt-4 pb-7">
+        <div id="listings-anchor" className="mx-auto w-full max-w-wide px-4 pb-7 pt-2 sm:px-6 sm:pt-4 lg:grid lg:grid-cols-[180px_minmax(0,1fr)] lg:items-start lg:gap-8">
+
+          <aside className="hidden space-y-6 text-[14px] text-[var(--m-ink)] lg:block">
+            <fieldset>
+              <legend className="mb-2 text-[13px] font-semibold text-[var(--m-muted)]">{tr('Campus')}</legend>
+              {(['', ...CAMPUS_LOCATIONS] as const).map((loc) => (
+                <label key={loc} className="flex cursor-pointer items-center gap-2 py-1.5">
+                  <input type="radio" name="side-campus" checked={filters.campusLocation === loc} onChange={() => selectCampus(loc)} className="accent-[var(--m-green)]" />
+                  {tr(loc ? LOCATION_LABELS[loc] : 'All campuses')}
+                </label>
+              ))}
+            </fieldset>
+            <fieldset>
+              <legend className="mb-2 text-[13px] font-semibold text-[var(--m-muted)]">{tr('Category')}</legend>
+              {([null, ...CATEGORIES] as const).map((c) => (
+                <label key={c ?? 'all'} className="flex cursor-pointer items-center gap-2 py-1.5">
+                  <input type="radio" name="side-category" checked={category === c} onChange={() => selectCategory(c)} className="accent-[var(--m-green)]" />
+                  {tr(c ? CATEGORY_LABELS[c] : 'All')}
+                </label>
+              ))}
+            </fieldset>
+            <a href="/sell?category=sublease" className="ui-btn-secondary flex w-full justify-center">{tr('List a sublease')}</a>
+          </aside>
+
+          <div className="min-w-0">
+          <select
+            aria-label={tr('Campus')}
+            value={filters.campusLocation}
+            onChange={(e) => selectCampus(e.target.value as CampusLocation | '')}
+            className="h-11 cursor-pointer bg-transparent text-[18px] font-extrabold text-[var(--m-ink)] lg:hidden"
+          >
+            <option value="">{tr('All campuses')}</option>
+            {CAMPUS_LOCATIONS.map((loc) => <option key={loc} value={loc}>{tr(LOCATION_LABELS[loc])}</option>)}
+          </select>
+          {category === 'sublease' && (
+            <a href="/sell?category=sublease" className="ui-btn-primary mb-2 flex w-full justify-center lg:hidden">{tr('List a sublease')}</a>
+          )}
 
           {/* Active search label */}
           {search && (
@@ -377,7 +428,7 @@ function HomeContent() {
 
           {/* Content */}
           {loading ? (
-            <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="grid grid-cols-1 divide-y divide-[var(--m-line)] sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 sm:divide-y-0 xl:grid-cols-4">
               {[...Array(8)].map((_, i) => (
                 <div key={i} className="animate-pulse">
                   <div className="aspect-square rounded-[12px] bg-[var(--m-soft)]" />
@@ -450,7 +501,7 @@ function HomeContent() {
           ) : (
             <>
               <motion.div
-                className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4"
+                className="grid grid-cols-1 divide-y divide-[var(--m-line)] sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 sm:divide-y-0 xl:grid-cols-4"
                 initial="hidden"
                 animate="visible"
                 variants={{ visible: { transition: { staggerChildren: 0.04 } } }}
@@ -495,6 +546,7 @@ function HomeContent() {
               )}
             </>
           )}
+          </div>
         </div>
       </main>
     </>

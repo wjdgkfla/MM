@@ -5,7 +5,7 @@ import { useEffect } from 'react'
 import {
   CAMPUS_LOCATIONS,
   CONDITIONS,
-  PICKUP_ZONES,
+  CAMPUS_ZONE_MAP,
   CampusLocation,
   Condition,
   CONDITION_LABELS,
@@ -34,9 +34,11 @@ interface FilterDrawerProps {
   onReset: () => void
   totalCount: number
   loading: boolean
+  subleaseOnly: boolean
+  onSubleaseToggle: () => void
 }
 
-export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalCount, loading }: FilterDrawerProps) {
+export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalCount, loading, subleaseOnly, onSubleaseToggle }: FilterDrawerProps) {
   const { tr } = useLocale()
   // Close on Escape
   useEffect(() => {
@@ -98,6 +100,16 @@ export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalC
 
         {/* Body */}
         <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
+
+          {/* Subleases */}
+          <section>
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--m-muted)' }}>{tr('Housing')}</p>
+            <button type="button" onClick={onSubleaseToggle} aria-pressed={subleaseOnly}
+              className="inline-flex h-9 items-center rounded-full border px-3.5 text-[13px] font-semibold transition-all"
+              style={{ background: subleaseOnly ? 'var(--m-ink)' : 'white', color: subleaseOnly ? 'white' : 'var(--m-ink)', borderColor: subleaseOnly ? 'var(--m-ink)' : 'var(--m-line)', cursor: 'pointer' }}>
+              {tr('Subleases')}
+            </button>
+          </section>
 
           {/* Listing kind */}
           <section>
@@ -170,9 +182,9 @@ export function FilterDrawer({ open, onClose, filters, onChange, onReset, totalC
           {/* Pickup zone */}
           {filters.campusLocation && (
             <section>
-              <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--m-muted)' }}>{tr('Pickup zone')}</p>
+              <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--m-muted)' }}>{tr('Building')}</p>
               <div className="flex flex-wrap gap-2">
-                {PICKUP_ZONES.map(z => {
+                {CAMPUS_ZONE_MAP[filters.campusLocation].map(z => {
                   const on = filters.pickupZone === z
                   return (
                     <button key={z} onClick={() => onChange({ pickupZone: on ? '' : z })}

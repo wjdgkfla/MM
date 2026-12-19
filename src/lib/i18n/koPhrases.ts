@@ -411,6 +411,23 @@ Item as described|설명과 동일
 Safe meetup|안전한 거래
 Good communication|친절한 소통
 Easy transaction|간편한 거래
+Building|건물
+Building *|건물 *
+Your pickup place *|만날 장소 *
+Apartment or complex *|아파트/단지 이름 *
+e.g. Starbucks on University Drive, weekdays after 5pm|예: University Drive 스타벅스, 평일 5시 이후
+Housing|주거
+The Hub Lobby|The Hub 로비
+Innovation Hall Lobby|Innovation Hall 로비
+Aquatic and Fitness Center|수영·피트니스 센터
+Mason Pond Parking Deck|Mason Pond 주차장
+Hazel Hall Lobby|Hazel Hall 로비
+Freedom Aquatic and Fitness Center|Freedom 수영·피트니스 센터
+Other place|기타 장소
+All campuses|전체 캠퍼스
+All|전체
+Category|카테고리
+List a sublease|서블렛 올리기
 `
 
 const exact = new Map<string, string>()

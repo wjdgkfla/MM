@@ -54,9 +54,9 @@ export function ListingPhotoGallery({ images, title, coverImageUrl }: ListingPho
 
   return (
     <>
-      <div className="relative overflow-hidden rounded-2xl border bg-[var(--m-soft)] aspect-[4/3]" style={{ borderColor: 'var(--m-line)' }}>
+      <div className="relative overflow-hidden rounded-2xl border bg-[var(--m-soft)] aspect-[4/3] lg:aspect-auto lg:h-[min(72vh,720px)] lg:border-0 lg:bg-neutral-950" style={{ borderColor: 'var(--m-line)' }}>
         <button type="button" onClick={() => setLightboxOpen(true)} className="absolute inset-0">
-          <Image src={selectedImage} alt={title} fill className="object-cover" priority unoptimized={selectedImage.startsWith('data:')} />
+          <Image src={selectedImage} alt={title} fill className="object-cover lg:object-contain" priority unoptimized={selectedImage.startsWith('data:')} />
         </button>
       </div>
 

@@ -1106,7 +1106,7 @@ export default function MessagesPage() {
                           onChange={(e) => {
                             const campus = e.target.value as CampusLocation
                             setMeetupCampus(campus)
-                            setMeetupZone(CAMPUS_ZONE_MAP[campus][0] as PickupZone)
+                            setMeetupZone(CAMPUS_ZONE_MAP[campus][0])
                           }}
                           className="ui-input"
                         >
@@ -1118,8 +1118,8 @@ export default function MessagesPage() {
                       <div>
                         <label htmlFor="msg-field-4" className="mb-1 block text-xs font-medium" style={{ color: 'var(--m-ink)' }}>{tr('Location')}</label>
                         <select id="msg-field-4" value={meetupZone} onChange={(e) => setMeetupZone(e.target.value as PickupZone)} className="ui-input">
-                          {CAMPUS_ZONE_MAP[meetupCampus].map((zone) => (
-                            <option key={zone} value={zone}>{tr(PICKUP_ZONE_LABELS[zone as PickupZone])}</option>
+                          {CAMPUS_ZONE_MAP[meetupCampus].filter((zone) => zone !== 'custom').map((zone) => (
+                            <option key={zone} value={zone}>{tr(PICKUP_ZONE_LABELS[zone])}</option>
                           ))}
                         </select>
                       </div>
